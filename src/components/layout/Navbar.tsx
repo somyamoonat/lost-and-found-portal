@@ -73,6 +73,10 @@ export const Navbar: React.FC = () => {
     if (href === "/browse") {
       return location.pathname === "/browse" || location.pathname.startsWith("/items");
     }
+    if (location.pathname === "/sign-in") {
+      const redirect = new URLSearchParams(location.search).get("redirect");
+      if (redirect === href) return true;
+    }
     return location.pathname === href;
   };
 

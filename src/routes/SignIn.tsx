@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
-import { Lock, AlertCircle, CheckCircle2, ShieldCheck, ArrowRight } from "lucide-react";
+import { Lock, AlertCircle, CheckCircle2, ArrowRight } from "lucide-react";
 import { collegeConfig } from "@/config/college";
 import { auth, useAuth, getCollegeDomain, getAcceptedCollegeDomains } from "@/auth";
 import { Button } from "@/components/ui/Button";
@@ -159,10 +159,10 @@ export const SignIn: React.FC = () => {
                     if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
                   }}
                   className={cn(
-                    "w-full px-3.5 py-2.5 text-[14px] bg-surface text-ink placeholder:text-ink-muted/60 rounded-[6px] border outline-none transition-all duration-150",
+                    "w-full px-3.5 py-2.5 text-[14px] bg-surface text-ink placeholder:text-ink-muted/60 rounded-[6px] border outline-none focus-visible:outline-none transition-colors duration-150",
                     errors.email
-                      ? "border-brick ring-1 ring-brick"
-                      : "border-line focus:border-campus-green focus:ring-1 focus:ring-campus-green"
+                      ? "border-brick"
+                      : "border-line focus:border-ink"
                   )}
                 />
                 <div className="flex items-center justify-between text-[12px] text-ink-muted pt-0.5">
@@ -203,10 +203,10 @@ export const SignIn: React.FC = () => {
                     if (errors.password) setErrors((prev) => ({ ...prev, password: undefined }));
                   }}
                   className={cn(
-                    "w-full px-3.5 py-2.5 text-[14px] bg-surface text-ink placeholder:text-ink-muted/60 rounded-[6px] border outline-none transition-all duration-150",
+                    "w-full px-3.5 py-2.5 text-[14px] bg-surface text-ink placeholder:text-ink-muted/60 rounded-[6px] border outline-none focus-visible:outline-none transition-colors duration-150",
                     errors.password
-                      ? "border-brick ring-1 ring-brick"
-                      : "border-line focus:border-campus-green focus:ring-1 focus:ring-campus-green"
+                      ? "border-brick"
+                      : "border-line focus:border-ink"
                   )}
                 />
                 <AnimatePresence>
@@ -230,7 +230,6 @@ export const SignIn: React.FC = () => {
               <div className="pt-2">
                 <Button
                   type="submit"
-                  disabled={!authConfigured}
                   data-testid="signin-submit-btn"
                   variant="primary"
                   size="lg"
@@ -240,14 +239,6 @@ export const SignIn: React.FC = () => {
                 >
                   Sign in
                 </Button>
-              </div>
-
-              {/* Security Note */}
-              <div className="pt-3 border-t border-line text-center">
-                <p className="text-[12px] text-ink-muted flex items-center justify-center gap-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-campus-green shrink-0" strokeWidth={1.5} />
-                  <span>Session managed by Supabase Auth</span>
-                </p>
               </div>
             </form>
           )}
