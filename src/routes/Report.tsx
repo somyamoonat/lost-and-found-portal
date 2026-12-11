@@ -673,16 +673,16 @@ export const Report: React.FC = () => {
                           data-testid="choice-lost"
                           onClick={() => setReportType("lost")}
                           className={cn(
-                            "relative p-5 rounded-[10px] border-2 cursor-pointer transition-colors text-left flex flex-col justify-between h-44 select-none",
+                            "relative p-5 rounded-[6px] border-2 cursor-pointer transition-colors text-left flex flex-col justify-between min-h-[196px] gap-4 select-none",
                             reportType === "lost"
                               ? "border-campus-green bg-green-tint/30"
-                              : "border-line bg-surface hover:border-line/80"
+                              : "border-line bg-surface hover:border-ink/30"
                           )}
                         >
                           {reportType === "lost" && (
                             <motion.div
                               layoutId="choice-active-indicator"
-                              className="absolute inset-0 border-2 border-campus-green rounded-[10px] pointer-events-none"
+                              className="absolute inset-0 border-2 border-campus-green rounded-[6px] pointer-events-none"
                               transition={springs.snappy}
                             />
                           )}
@@ -706,16 +706,16 @@ export const Report: React.FC = () => {
                           data-testid="choice-found"
                           onClick={() => setReportType("found")}
                           className={cn(
-                            "relative p-5 rounded-[10px] border-2 cursor-pointer transition-colors text-left flex flex-col justify-between h-44 select-none",
+                            "relative p-5 rounded-[6px] border-2 cursor-pointer transition-colors text-left flex flex-col justify-between min-h-[196px] gap-4 select-none",
                             reportType === "found"
                               ? "border-campus-green bg-green-tint/30"
-                              : "border-line bg-surface hover:border-line/80"
+                              : "border-line bg-surface hover:border-ink/30"
                           )}
                         >
                           {reportType === "found" && (
                             <motion.div
                               layoutId="choice-active-indicator"
-                              className="absolute inset-0 border-2 border-campus-green rounded-[10px] pointer-events-none"
+                              className="absolute inset-0 border-2 border-campus-green rounded-[6px] pointer-events-none"
                               transition={springs.snappy}
                             />
                           )}

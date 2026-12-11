@@ -54,8 +54,8 @@ export const Select: React.FC<SelectProps> = ({
           className={cn(
             "group inline-flex items-center justify-between gap-2 outline-none transition-colors cursor-pointer select-none",
             variant === "default"
-              ? "w-full h-10 px-3 py-2 text-[13px] font-medium bg-paper text-ink rounded-[4px] border border-line hover:border-ink/40 focus-visible:border-campus-green focus-visible:ring-2 focus-visible:ring-campus-green focus-visible:ring-offset-2"
-              : "h-10 px-3 text-[13px] font-medium text-ink bg-transparent hover:text-campus-green rounded-[4px] focus-visible:ring-2 focus-visible:ring-campus-green",
+              ? "w-full h-10 px-3 py-2 text-[13px] font-medium bg-paper text-ink rounded-[4px] border border-line hover:border-ink/40 focus-visible:outline-none focus-visible:border-ink"
+              : "h-10 px-3 text-[13px] font-medium text-ink bg-transparent hover:text-campus-green rounded-[4px] focus-visible:outline-none",
             disabled && "bg-[#F5F3EE] text-ink-muted/60 cursor-not-allowed opacity-75 shadow-none",
             triggerClassName
           )}

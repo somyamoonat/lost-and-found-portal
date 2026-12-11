@@ -126,15 +126,15 @@ export const InteractiveGridBg: React.FC<InteractiveGridBgProps> = ({ containerR
                 <path
                   d="M 32 0 L 0 0 0 32"
                   fill="none"
-                  stroke="#1371FF"
-                  strokeOpacity="0.22"
+                  stroke="#111111"
+                  strokeOpacity="0.12"
                   strokeWidth="1"
                 />
                 {/* Crisp + crosshair at intersections */}
                 <path
                   d="M 0 -3 L 0 3 M -3 0 L 3 0"
                   stroke="#1371FF"
-                  strokeOpacity="0.65"
+                  strokeOpacity="0.45"
                   strokeWidth="1"
                 />
               </pattern>

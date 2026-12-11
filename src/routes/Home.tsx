@@ -196,7 +196,7 @@ export const Home: React.FC = () => {
               transition={{ duration: durations.step, ease: easings.out, delay: 0.2 }}
               className="max-w-[740px] mx-auto pt-2 space-y-4"
             >
-              <div className="h-14 sm:h-[58px] bg-surface rounded-[4px] border border-ink/20 shadow-elevated flex items-center transition-colors focus-within:border-campus-green focus-within:ring-2 focus-within:ring-campus-green focus-within:ring-offset-2">
+              <div className="h-14 sm:h-[58px] bg-surface rounded-[4px] border border-ink/20 shadow-elevated flex items-center transition-colors focus-within:border-ink">
                 <div className="pl-4 pr-2 text-ink-muted shrink-0 pointer-events-none">
                   <Search className="w-4 h-4" strokeWidth={1.5} />
                 </div>
@@ -207,7 +207,7 @@ export const Home: React.FC = () => {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search item, brand, location, or LF-2041..."
                   aria-label="Search lost and found items"
-                  className="flex-1 h-full px-2 text-[14px] sm:text-[15px] text-ink placeholder:text-ink-muted/65 bg-transparent outline-none min-w-0"
+                  className="flex-1 h-full px-2 text-[14px] sm:text-[15px] text-ink placeholder:text-ink-muted/65 bg-transparent outline-none focus-visible:outline-none min-w-0"
                 />
 
                 <div className="w-[1px] h-6 bg-line shrink-0 hidden sm:block" />

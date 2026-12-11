@@ -91,7 +91,7 @@ export const SignIn: React.FC = () => {
           <div className="space-y-1.5">
             <h1 className="type-h1 text-ink uppercase">Sign in to campus portal</h1>
             <p className="type-body text-ink-muted">
-              Sign in with the university email and password registered for this portal.
+              Sign in with your Bosscoder campus email and password.
             </p>
           </div>
 

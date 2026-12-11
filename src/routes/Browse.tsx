@@ -265,7 +265,7 @@ export const Browse: React.FC = () => {
           <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
             {/* Search Input */}
             <div className="relative flex-1 max-w-md">
-              <div className="h-10 px-3 bg-paper rounded-[4px] border border-line flex items-center transition-colors focus-within:border-campus-green focus-within:ring-2 focus-within:ring-campus-green focus-within:ring-offset-2">
+              <div className="h-10 px-3 bg-paper rounded-[4px] border border-line flex items-center transition-colors focus-within:border-ink focus-within:bg-surface">
                 <Search className="w-4 h-4 text-ink-muted shrink-0 mr-2" strokeWidth={1.5} />
                 <input
                   type="text"
@@ -277,7 +277,7 @@ export const Browse: React.FC = () => {
                     }
                   }}
                   placeholder="Search keywords, items, or LF code..."
-                  className="w-full text-[14px] text-ink placeholder:text-ink-muted/70 bg-transparent outline-none"
+                  className="w-full text-[14px] text-ink placeholder:text-ink-muted/70 bg-transparent outline-none focus-visible:outline-none"
                 />
                 {localSearch && (
                   <button
