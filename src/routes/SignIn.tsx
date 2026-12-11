@@ -13,10 +13,11 @@ export const SignIn: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { showToast } = useToast();
-  const { user, isAuthenticated, signOut } = useAuth();
+  const { user, isAuthenticated, isLoading: isAuthLoading, signOut } = useAuth();
 
   const redirectPath = searchParams.get("redirect") || "/my-reports";
   const collegeDomain = getCollegeDomain();
+  const authConfigured = auth.isConfigured();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -35,8 +36,6 @@ export const SignIn: React.FC = () => {
 
     if (!password) {
       errs.password = "University password is required.";
-    } else if (password.length < 4) {
-      errs.password = "Password must be at least 4 characters.";
     }
 
     setErrors(errs);
@@ -52,19 +51,22 @@ export const SignIn: React.FC = () => {
       const res = await auth.signIn(email, password);
       if (!res.success) {
         setErrors((prev) => ({ ...prev, email: res.error || "Authentication failed." }));
-        setIsSubmitting(false);
         return;
       }
 
       showToast({
-        title: "Authenticated with campus SSO",
+        title: "Signed in",
         description: `Signed in as ${res.user?.name || res.user?.email}.`,
       });
 
       // Page transition to destination
       navigate(redirectPath);
-    } catch {
-      setErrors((prev) => ({ ...prev, email: "An unexpected network error occurred." }));
+    } catch (error) {
+      setErrors((prev) => ({
+        ...prev,
+        email: error instanceof Error ? error.message : "An unexpected network error occurred.",
+      }));
+    } finally {
       setIsSubmitting(false);
     }
   };
@@ -86,11 +88,21 @@ export const SignIn: React.FC = () => {
           <div className="space-y-1.5">
             <h1 className="type-h1 text-ink">Sign in to campus portal</h1>
             <p className="type-body text-ink-muted">
-              Enter your official university credentials to access claimant records and property reports.
+              Sign in with the university email and password registered for this portal.
             </p>
           </div>
 
-          {isAuthenticated && user ? (
+          {!authConfigured && (
+            <div role="status" className="bg-tag-amber/10 border border-tag-amber/40 rounded-[8px] px-4 py-3 text-[13px] text-ink">
+              Sign-in is unavailable until this app is connected to Supabase. Configure a valid project URL and anon key, then set <code className="font-mono">VITE_USE_MOCK=false</code>.
+            </div>
+          )}
+
+          {isAuthLoading ? (
+            <div role="status" className="bg-surface border border-line rounded-[12px] p-6 text-[14px] text-ink-muted">
+              Restoring your Supabase session…
+            </div>
+          ) : isAuthenticated && user ? (
             /* Already signed in state */
             <div className="bg-surface border border-line rounded-[12px] p-6 shadow-subtle space-y-4">
               <div className="flex items-start gap-3">
@@ -101,7 +113,7 @@ export const SignIn: React.FC = () => {
                   <div className="font-semibold text-ink text-[15px]">{user.name}</div>
                   <div className="text-[13px] text-ink-muted">{user.email}</div>
                   <div className="text-[12px] text-campus-green font-medium pt-1">
-                    Student ID: {user.studentId} · {user.department}
+                    Verified through Supabase Auth{user.role === "admin" ? " · Campus administrator" : ""}
                   </div>
                 </div>
               </div>
@@ -114,7 +126,7 @@ export const SignIn: React.FC = () => {
                 >
                   Continue to reports
                 </Button>
-                <Button variant="secondary" onClick={() => signOut()}>
+                <Button variant="secondary" onClick={() => void signOut().catch((error) => console.error("Supabase sign-out failed:", error))}>
                   Sign out
                 </Button>
               </div>
@@ -128,10 +140,13 @@ export const SignIn: React.FC = () => {
             >
               {/* University Email */}
               <div className="space-y-1.5">
-                <label className="block text-[14px] font-medium text-ink select-none">
+                <label htmlFor="signin-email" className="block text-[14px] font-medium text-ink select-none">
                   University email address <span className="text-brick">*</span>
                 </label>
                 <input
+                  id="signin-email"
+                  autoComplete="username"
+                  required
                   type="email"
                   data-testid="signin-email-input"
                   placeholder={`e.g. student@${collegeDomain}`}
@@ -169,10 +184,13 @@ export const SignIn: React.FC = () => {
 
               {/* University Password */}
               <div className="space-y-1.5">
-                <label className="block text-[14px] font-medium text-ink select-none">
-                  University password <span className="text-brick">*</span>
+                <label htmlFor="signin-password" className="block text-[14px] font-medium text-ink select-none">
+                  Portal password <span className="text-brick">*</span>
                 </label>
                 <input
+                  id="signin-password"
+                  autoComplete="current-password"
+                  required
                   type="password"
                   data-testid="signin-password-input"
                   placeholder="••••••••••••"
@@ -209,6 +227,7 @@ export const SignIn: React.FC = () => {
               <div className="pt-2">
                 <Button
                   type="submit"
+                  disabled={!authConfigured}
                   data-testid="signin-submit-btn"
                   variant="primary"
                   size="lg"
@@ -224,7 +243,7 @@ export const SignIn: React.FC = () => {
               <div className="pt-3 border-t border-line text-center">
                 <p className="text-[12px] text-ink-muted flex items-center justify-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-campus-green shrink-0" strokeWidth={1.5} />
-                  <span>Protected by {collegeConfig.institution.shortName} Identity Services</span>
+                  <span>Session managed by Supabase Auth</span>
                 </p>
               </div>
             </form>

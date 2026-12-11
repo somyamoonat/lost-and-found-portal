@@ -26,6 +26,25 @@ create table if not exists public.profiles (
   created_at timestamptz not null default now()
 );
 
+-- Block self-service role escalation; only an existing admin or trusted
+-- service/database context may change a profile's role.
+create or replace function public.enforce_profile_role_change()
+returns trigger as $$
+begin
+  if auth.uid() is not null
+    and new.role is distinct from old.role
+    and not public.is_admin() then
+    raise exception 'Only a campus administrator can change profile roles.';
+  end if;
+  return new;
+end;
+$$ language plpgsql security definer set search_path = '';
+
+drop trigger if exists enforce_profile_role_change on public.profiles;
+create trigger enforce_profile_role_change
+  before update on public.profiles
+  for each row execute function public.enforce_profile_role_change();
+
 -- Email domain validation & profile creation trigger
 create or replace function public.handle_new_user()
 returns trigger as $$
@@ -44,12 +63,12 @@ begin
   values (
     new.id,
     coalesce(new.raw_user_meta_data->>'name', split_part(new.email, '@', 1)),
-    coalesce(new.raw_user_meta_data->>'role', 'student'),
+    'student',
     new.email
   );
   return new;
 end;
-$$ language plpgsql security definer;
+$$ language plpgsql security definer set search_path = '';
 
 -- Trigger on auth.users (runs on signup)
 drop trigger if exists on_auth_user_created on auth.users;
@@ -60,13 +79,11 @@ create trigger on_auth_user_created
 -- Helper to check if current user is an admin
 create or replace function public.is_admin()
 returns boolean as $$
-begin
-  return exists (
+  select exists (
     select 1 from public.profiles
     where id = auth.uid() and role = 'admin'
   );
-end;
-$$ language sql security definer;
+$$ language sql security definer set search_path = '';
 
 -- 3. ITEMS TABLE
 create table if not exists public.items (
@@ -148,7 +165,8 @@ create policy "Users can read own profile"
 
 create policy "Users can update own profile"
   on public.profiles for update
-  using (auth.uid() = id or public.is_admin());
+  using (auth.uid() = id or public.is_admin())
+  with check (public.is_admin() or (auth.uid() = id and role = 'student'));
 
 -- ITEMS POLICIES
 -- The public and authenticated users query through the public_items view.

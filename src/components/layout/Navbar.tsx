@@ -165,7 +165,7 @@ export const Navbar: React.FC = () => {
                 </Link>
                 <button
                   type="button"
-                  onClick={() => signOut()}
+                  onClick={() => void signOut().catch((error) => console.error("Supabase sign-out failed:", error))}
                   aria-label="Sign out"
                   title="Sign out of campus portal"
                   className="p-1.5 text-ink-muted hover:text-brick hover:bg-paper rounded-[6px] transition-colors"

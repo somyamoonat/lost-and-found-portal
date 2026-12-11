@@ -294,7 +294,7 @@ export const MyReports: React.FC = () => {
           <h1 className="type-h1 text-ink">My submitted reports</h1>
           <p className="type-body text-ink-muted">
             {user
-              ? `Tracking active articles filed under ${user.email} (${user.studentId}).`
+              ? `Tracking active articles filed under ${user.email}.`
               : "Track active reports and past custody verifications filed under your student identity."}
           </p>
         </div>
