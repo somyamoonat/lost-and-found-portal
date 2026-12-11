@@ -71,7 +71,7 @@ export const Navbar: React.FC = () => {
 
   const isActiveLink = (href: string) => {
     if (href === "/browse") {
-      return location.pathname === "/" || location.pathname === "/browse" || location.pathname.startsWith("/items");
+      return location.pathname === "/browse" || location.pathname.startsWith("/items");
     }
     return location.pathname === href;
   };
