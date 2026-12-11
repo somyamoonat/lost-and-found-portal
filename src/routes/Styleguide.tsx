@@ -35,7 +35,7 @@ export const StyleguideRoute: React.FC = () => {
   const [showSkeleton, setShowSkeleton] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [selectedBuilding, setSelectedBuilding] = useState("bldg-lib");
+  const [selectedBuilding, setSelectedBuilding] = useState("bldg-tower-c");
   const [inputValue, setInputValue] = useState("");
 
   const buildingOptions = collegeConfig.buildings.map((b) => ({
@@ -77,7 +77,7 @@ export const StyleguideRoute: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2 self-start sm:self-auto">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] font-medium bg-green-tint text-campus-green border border-[#C5DDD2]">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] font-medium bg-green-tint text-campus-green border border-[#B8D4FF]">
               <span className="w-1.5 h-1.5 rounded-full bg-campus-green" />
               Design system active
             </span>
@@ -150,10 +150,10 @@ export const StyleguideRoute: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
               {/* Paper */}
               <div className="bg-surface border border-line rounded-[12px] p-3 shadow-subtle flex flex-col justify-between">
-                <div className="h-16 rounded-[6px] border border-line mb-3 bg-[#F4F5F2]" />
+                <div className="h-16 rounded-[6px] border border-line mb-3 bg-[#F5F7FA]" />
                 <div>
                   <h4 className="text-[14px] font-semibold text-ink">Paper</h4>
-                  <span className="font-mono text-[12px] text-ink-muted block">#F4F5F2</span>
+                  <span className="font-mono text-[12px] text-ink-muted block">#F5F7FA</span>
                   <p className="text-[12px] text-ink-muted mt-1">Page background canvas</p>
                 </div>
               </div>
@@ -170,70 +170,70 @@ export const StyleguideRoute: React.FC = () => {
 
               {/* Line */}
               <div className="bg-surface border border-line rounded-[12px] p-3 shadow-subtle flex flex-col justify-between">
-                <div className="h-16 rounded-[6px] border border-line mb-3 bg-[#DCDFD8]" />
+                <div className="h-16 rounded-[6px] border border-line mb-3 bg-[#DFE3EA]" />
                 <div>
                   <h4 className="text-[14px] font-semibold text-ink">Line</h4>
-                  <span className="font-mono text-[12px] text-ink-muted block">#DCDFD8</span>
+                  <span className="font-mono text-[12px] text-ink-muted block">#DFE3EA</span>
                   <p className="text-[12px] text-ink-muted mt-1">1px structural boundary lines</p>
                 </div>
               </div>
 
               {/* Ink */}
               <div className="bg-surface border border-line rounded-[12px] p-3 shadow-subtle flex flex-col justify-between">
-                <div className="h-16 rounded-[6px] border border-line mb-3 bg-[#1A2220]" />
+                <div className="h-16 rounded-[6px] border border-line mb-3 bg-[#101828]" />
                 <div>
                   <h4 className="text-[14px] font-semibold text-ink">Ink</h4>
-                  <span className="font-mono text-[12px] text-ink-muted block">#1A2220</span>
+                  <span className="font-mono text-[12px] text-ink-muted block">#101828</span>
                   <p className="text-[12px] text-ink-muted mt-1">High-contrast primary typography</p>
                 </div>
               </div>
 
               {/* Ink Muted */}
               <div className="bg-surface border border-line rounded-[12px] p-3 shadow-subtle flex flex-col justify-between">
-                <div className="h-16 rounded-[6px] border border-line mb-3 bg-[#5C6762]" />
+                <div className="h-16 rounded-[6px] border border-line mb-3 bg-[#525866]" />
                 <div>
                   <h4 className="text-[14px] font-semibold text-ink">Ink muted</h4>
-                  <span className="font-mono text-[12px] text-ink-muted block">#5C6762</span>
+                  <span className="font-mono text-[12px] text-ink-muted block">#525866</span>
                   <p className="text-[12px] text-ink-muted mt-1">Secondary labels and hints</p>
                 </div>
               </div>
 
-              {/* Campus Green */}
+              {/* Bosscoder Blue */}
               <div className="bg-surface border border-line rounded-[12px] p-3 shadow-subtle flex flex-col justify-between">
-                <div className="h-16 rounded-[6px] mb-3 bg-[#1E5B4B]" />
+                <div className="h-16 rounded-[6px] mb-3 bg-[#1371FF]" />
                 <div>
-                  <h4 className="text-[14px] font-semibold text-ink">Campus green</h4>
-                  <span className="font-mono text-[12px] text-ink-muted block">#1E5B4B</span>
+                  <h4 className="text-[14px] font-semibold text-ink">Bosscoder blue</h4>
+                  <span className="font-mono text-[12px] text-ink-muted block">#1371FF</span>
                   <p className="text-[12px] text-ink-muted mt-1">Primary action & verified status</p>
                 </div>
               </div>
 
-              {/* Green Tint */}
+              {/* Blue Tint */}
               <div className="bg-surface border border-line rounded-[12px] p-3 shadow-subtle flex flex-col justify-between">
-                <div className="h-16 rounded-[6px] border border-[#C5DDD2] mb-3 bg-[#E3EEE9]" />
+                <div className="h-16 rounded-[6px] border border-[#B8D4FF] mb-3 bg-[#EBF3FF]" />
                 <div>
-                  <h4 className="text-[14px] font-semibold text-ink">Green tint</h4>
-                  <span className="font-mono text-[12px] text-ink-muted block">#E3EEE9</span>
+                  <h4 className="text-[14px] font-semibold text-ink">Blue tint</h4>
+                  <span className="font-mono text-[12px] text-ink-muted block">#EBF3FF</span>
                   <p className="text-[12px] text-ink-muted mt-1">Active chips & subtle backgrounds</p>
                 </div>
               </div>
 
-              {/* Brick */}
+              {/* Alert Orange */}
               <div className="bg-surface border border-line rounded-[12px] p-3 shadow-subtle flex flex-col justify-between">
-                <div className="h-16 rounded-[6px] mb-3 bg-[#B24A2F]" />
+                <div className="h-16 rounded-[6px] mb-3 bg-[#E84F03]" />
                 <div>
-                  <h4 className="text-[14px] font-semibold text-ink">Brick</h4>
-                  <span className="font-mono text-[12px] text-ink-muted block">#B24A2F</span>
+                  <h4 className="text-[14px] font-semibold text-ink">Alert orange</h4>
+                  <span className="font-mono text-[12px] text-ink-muted block">#E84F03</span>
                   <p className="text-[12px] text-ink-muted mt-1">Lost item badges and validation errors</p>
                 </div>
               </div>
 
               {/* Slate */}
               <div className="bg-surface border border-line rounded-[12px] p-3 shadow-subtle flex flex-col justify-between">
-                <div className="h-16 rounded-[6px] mb-3 bg-[#5B6770]" />
+                <div className="h-16 rounded-[6px] mb-3 bg-[#525252]" />
                 <div>
                   <h4 className="text-[14px] font-semibold text-ink">Slate</h4>
-                  <span className="font-mono text-[12px] text-ink-muted block">#5B6770</span>
+                  <span className="font-mono text-[12px] text-ink-muted block">#525252</span>
                   <p className="text-[12px] text-ink-muted mt-1">Returned, closed, and inactive status</p>
                 </div>
               </div>
@@ -271,7 +271,7 @@ export const StyleguideRoute: React.FC = () => {
                     clamp(2.75rem, 6vw, 4.75rem) / 1.04 / -0.025em
                   </span>
                 </div>
-                <h1 className="type-display text-ink">St. Jude lost and found</h1>
+                <h1 className="type-display text-ink">BST lost and found</h1>
               </div>
 
               {/* H1 */}
@@ -322,7 +322,7 @@ export const StyleguideRoute: React.FC = () => {
                   <span className="text-[12px] text-ink-muted font-mono">14px / 1.5</span>
                 </div>
                 <p className="type-small text-ink-muted">
-                  Physical item claims must be finalized in person at Central Library Commons, Room 104.
+                  Physical item claims must be finalized in person at {collegeConfig.contact.deskLocation}, {collegeConfig.contact.room}.
                 </p>
               </div>
 
@@ -439,7 +439,7 @@ export const StyleguideRoute: React.FC = () => {
                 {/* Active / Filled Input */}
                 <Input
                   label="Serial number or student ID"
-                  defaultValue="SJU-8921-X"
+                  defaultValue="BST-8921-X"
                   hint="Matches university enrollment database records."
                 />
 
@@ -447,7 +447,7 @@ export const StyleguideRoute: React.FC = () => {
                 <Input
                   label="University email address"
                   defaultValue="somya@external-provider.com"
-                  error="Enter a valid university email address ending in @stjude.edu."
+                  error={`Enter a valid campus email address ending in @${collegeConfig.institution.emailDomain}.`}
                 />
 
                 {/* Success State */}
@@ -660,7 +660,7 @@ export const StyleguideRoute: React.FC = () => {
                           <h5 className="text-[14px] font-semibold text-ink leading-tight">
                             Sony WH-1000XM4 headphones
                           </h5>
-                          <span className="text-[12px] text-ink-muted">Found at Science Quad Lab 201</span>
+                          <span className="text-[12px] text-ink-muted">Found at Coding & Deep-Tech Innovation Labs</span>
                         </div>
                       </div>
                       <p className="text-[13px] text-ink-muted">
@@ -711,7 +711,7 @@ export const StyleguideRoute: React.FC = () => {
                     onClick={() => {
                       showToast({
                         title: "Desk hours verified",
-                        description: "Central Library Commons is currently open until 18:00.",
+                        description: `${collegeConfig.contact.deskLocation} is currently open until 18:00.`,
                       });
                     }}
                   >
@@ -903,7 +903,7 @@ export const StyleguideRoute: React.FC = () => {
         open={sheetOpen}
         onOpenChange={setSheetOpen}
         title="Central desk hours & policy"
-        description="Official schedule and property retention guidelines for St. Jude University."
+        description={`Official schedule and property retention guidelines for ${collegeConfig.institution.name}.`}
       >
         <div className="space-y-6">
           <div>

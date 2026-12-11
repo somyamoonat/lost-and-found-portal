@@ -333,7 +333,7 @@ export const supabaseApi = {
         status: "open",
         photo_path: uploadedPhotoPath,
         private_detail: data.verificationDetail || null,
-        held_at: data.type === "found" ? "Central Library Vault, Room 104" : "With claimant / unverified",
+        held_at: data.type === "found" ? "Tower C, Ground Floor Student Services Desk" : "With claimant / unverified",
       })
       .select()
       .single();

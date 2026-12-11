@@ -502,7 +502,7 @@ export const Report: React.FC = () => {
                   2. Campus Safety cross-references new surrendered items against open reports twice daily.
                 </p>
                 <p>
-                  3. We will contact you via your registered email ({contactEmail || "student@stjude.edu"}) the moment a verified match is confirmed at Central Desk.
+                  3. We will contact you via your registered email ({contactEmail || `student@${collegeConfig.institution.emailDomain}`}) the moment a verified match is confirmed at {collegeConfig.contact.deskLocation}.
                 </p>
               </div>
             </div>
@@ -1196,7 +1196,7 @@ export const Report: React.FC = () => {
                             >
                               <div className="font-medium text-[14px]">I've handed it to the desk</div>
                               <p className="text-[12px] text-ink-muted mt-1">
-                                Already delivered to Central Library intake or security building.
+                                Already delivered to {collegeConfig.contact.deskLocation} ({collegeConfig.contact.room}).
                               </p>
                             </div>
                             <div
@@ -1289,7 +1289,7 @@ export const Report: React.FC = () => {
                           <input
                             type="email"
                             data-field="contactEmail"
-                            placeholder="e.g. m.lin@stjude.edu"
+                            placeholder={`e.g. student@${collegeConfig.institution.emailDomain}`}
                             value={contactEmail}
                             onChange={(e) => {
                               setContactEmail(e.target.value);

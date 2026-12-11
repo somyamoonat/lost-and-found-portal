@@ -60,7 +60,7 @@ export const ItemDetail: React.FC = () => {
   const [claimDescription, setClaimDescription] = useState("");
   const [identifyingDetail, setIdentifyingDetail] = useState("");
   const [lostDate, setLostDate] = useState("2026-11-21T08:30");
-  const [lostLocation, setLostLocation] = useState(collegeConfig.buildings[0]?.name || "Main Library");
+  const [lostLocation, setLostLocation] = useState(collegeConfig.buildings[0]?.name || "Tower C — Academic & Smart Classrooms");
   const [proofFileName, setProofFileName] = useState<string | null>(null);
   const [claimantName, setClaimantName] = useState("");
   const [claimantEmail, setClaimantEmail] = useState("");
@@ -251,7 +251,7 @@ export const ItemDetail: React.FC = () => {
           <div className="relative w-full aspect-[4/3] rounded-[10px] overflow-hidden bg-surface border border-line shadow-subtle">
             <motion.div
               layoutId={`item-image-${item.id}`}
-              className="w-full h-full flex items-center justify-center bg-[#ECEFEA]"
+              className="w-full h-full flex items-center justify-center bg-[#EEF2F6]"
             >
               <AnimatePresence mode="wait">
                 <motion.div
@@ -480,7 +480,7 @@ export const ItemDetail: React.FC = () => {
                   <span>Currently held at</span>
                 </dt>
                 <dd className="text-[14px] font-medium text-ink">
-                  {item.currentlyHeldAt || "Central Library Intake Vault, Room 104"}
+                  {item.currentlyHeldAt || `${collegeConfig.contact.deskLocation}, ${collegeConfig.contact.room}`}
                 </dd>
               </div>
             </dl>
@@ -673,7 +673,7 @@ export const ItemDetail: React.FC = () => {
                     {claimSubmitted ? "Claim receipt" : "Claim this item"}
                   </h3>
                   <p className="text-[12px] text-ink-muted">
-                    Reference {item.refCode} · Central Library Desk
+                    Reference {item.refCode} · {collegeConfig.contact.deskLocation}
                   </p>
                 </div>
                 <button
@@ -707,7 +707,7 @@ export const ItemDetail: React.FC = () => {
                             cy="26"
                             r="24"
                             fill="none"
-                            stroke="#1E5B4B"
+                            stroke="#1371FF"
                             strokeWidth="2.5"
                             initial={{ pathLength: 0 }}
                             animate={{ pathLength: 1 }}
@@ -715,7 +715,7 @@ export const ItemDetail: React.FC = () => {
                           />
                           <motion.path
                             fill="none"
-                            stroke="#1E5B4B"
+                            stroke="#1371FF"
                             strokeWidth="3"
                             strokeLinecap="round"
                             strokeLinejoin="round"
@@ -732,7 +732,7 @@ export const ItemDetail: React.FC = () => {
                           Claim sent. The desk will review it within 2 working days.
                         </h4>
                         <p className="text-[14px] text-ink-muted max-w-md mx-auto leading-relaxed">
-                          Your ownership statement has been forwarded to the intake supervisor. Retain the pass below for collection at Room 104.
+                          Your ownership statement has been forwarded to Student Services. Retain the pass below for collection at {collegeConfig.contact.deskLocation} ({collegeConfig.contact.room}).
                         </p>
                       </div>
 
@@ -905,7 +905,7 @@ export const ItemDetail: React.FC = () => {
                             required
                             value={claimantEmail}
                             onChange={(e) => setClaimantEmail(e.target.value)}
-                            placeholder="username@stjude.edu"
+                            placeholder={`username@${collegeConfig.institution.emailDomain}`}
                             className="w-full h-10 px-3 text-[14px] text-ink bg-paper border border-line rounded-[6px] outline-none focus:border-campus-green focus:ring-2 focus:ring-campus-green"
                           />
                         </div>

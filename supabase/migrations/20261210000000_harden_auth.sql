@@ -8,12 +8,12 @@
 create or replace function public.handle_new_user()
 returns trigger as $$
 declare
-  allowed_domain text := 'stjude.edu';
+  allowed_domains text[] := array['bosscoderschool.com', 'bosscoderacademy.com'];
   extracted_domain text;
 begin
   extracted_domain := lower(split_part(new.email, '@', 2));
-  if extracted_domain != allowed_domain then
-    raise exception 'Signups are restricted to official @% email addresses.', allowed_domain;
+  if not (extracted_domain = any(allowed_domains)) then
+    raise exception 'Signups are restricted to official @bosscoderschool.com or @bosscoderacademy.com email addresses.';
   end if;
 
   insert into public.profiles (id, name, role, email)

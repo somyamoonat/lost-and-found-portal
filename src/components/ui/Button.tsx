@@ -36,13 +36,13 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
     const variantStyles = {
       primary:
-        "bg-campus-green text-surface border-transparent hover:bg-[#16493C] active:bg-[#123A30] shadow-subtle",
+        "bg-campus-green text-surface border-transparent hover:bg-[#0B4499] active:bg-[#08357A] shadow-subtle",
       secondary:
-        "bg-surface text-ink border-line hover:bg-paper active:bg-[#ECEFEA] shadow-subtle",
+        "bg-surface text-ink border-line hover:bg-paper active:bg-[#EEF2F6] shadow-subtle",
       quiet:
-        "bg-transparent text-ink border-transparent hover:bg-green-tint hover:text-campus-green active:bg-[#D5E5DE]",
+        "bg-transparent text-ink border-transparent hover:bg-green-tint hover:text-campus-green active:bg-[#D7E6FF]",
       destructive:
-        "bg-brick text-surface border-transparent hover:bg-[#973F27] active:bg-[#7D3420] shadow-subtle",
+        "bg-brick text-surface border-transparent hover:bg-[#C43E00] active:bg-[#A33300] shadow-subtle",
     };
 
     const sizeStyles = {

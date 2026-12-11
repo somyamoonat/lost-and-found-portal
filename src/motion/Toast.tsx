@@ -132,7 +132,7 @@ const ToastItem: React.FC<ToastItemProps> = ({ toast, onDismiss }) => {
               toast.action?.onClick();
               onDismiss();
             }}
-            className="inline-flex items-center gap-1 px-2 py-1 text-[12px] font-medium bg-green-tint text-campus-green rounded-[6px] hover:bg-[#D5E6DF] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-green"
+            className="inline-flex items-center gap-1 px-2 py-1 text-[12px] font-medium bg-green-tint text-campus-green rounded-[6px] hover:bg-[#D7E6FF] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-green"
           >
             <Undo2 className="w-3.5 h-3.5" strokeWidth={1.5} />
             {toast.action.label}

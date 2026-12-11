@@ -378,7 +378,7 @@ export const Browse: React.FC = () => {
                 <SlidersHorizontal className="w-3.5 h-3.5 text-campus-green" strokeWidth={1.5} />
                 <span>Filters</span>
                 {activeFilterCount > 0 && (
-                  <span className="w-5 h-5 rounded-full bg-green-tint text-campus-green text-[11px] font-bold flex items-center justify-center border border-[#B8D6CB]">
+                  <span className="w-5 h-5 rounded-full bg-green-tint text-campus-green text-[11px] font-bold flex items-center justify-center border border-[#B8D4FF]">
                     {activeFilterCount}
                   </span>
                 )}
@@ -446,7 +446,7 @@ export const Browse: React.FC = () => {
                     "px-2.5 py-1 text-[12px] font-medium rounded-[6px] border select-none transition-colors shrink-0 cursor-pointer",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-green",
                     isSelected
-                      ? "bg-green-tint text-campus-green border-[#B8D6CB] font-semibold"
+                      ? "bg-green-tint text-campus-green border-[#B8D4FF] font-semibold"
                       : "bg-paper text-ink border-line hover:border-campus-green"
                   )}
                 >
@@ -519,7 +519,7 @@ export const Browse: React.FC = () => {
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.9 }}
                       transition={springs.soft}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[4px] bg-green-tint border border-[#B8D6CB] text-campus-green font-medium"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[4px] bg-green-tint border border-[#B8D4FF] text-campus-green font-medium"
                     >
                       <span>{cat?.label || catId}</span>
                       <button
@@ -632,7 +632,7 @@ export const Browse: React.FC = () => {
             </h1>
           </div>
           <span className="text-[13px] text-ink-muted hidden sm:inline-block">
-            Vault Intake Registry · Central Library Room 104
+            {collegeConfig.contact.deskLocation} · {collegeConfig.contact.room}
           </span>
         </div>
 
@@ -859,7 +859,7 @@ export const Browse: React.FC = () => {
                         className={cn(
                           "h-10 px-3 text-[13px] font-medium rounded-[6px] border text-center transition-colors capitalize",
                           statusFilter === st
-                            ? "bg-green-tint text-campus-green border-[#B8D6CB] font-semibold"
+                            ? "bg-green-tint text-campus-green border-[#B8D4FF] font-semibold"
                             : "bg-paper text-ink border-line"
                         )}
                       >
@@ -883,7 +883,7 @@ export const Browse: React.FC = () => {
                           className={cn(
                             "px-3 py-1.5 text-[13px] font-medium rounded-[6px] border transition-colors",
                             isSelected
-                              ? "bg-green-tint text-campus-green border-[#B8D6CB] font-semibold"
+                              ? "bg-green-tint text-campus-green border-[#B8D4FF] font-semibold"
                               : "bg-paper text-ink border-line"
                           )}
                         >
@@ -923,7 +923,7 @@ export const Browse: React.FC = () => {
                         className={cn(
                           "h-10 px-3 text-[13px] font-medium rounded-[6px] border text-center transition-colors",
                           dateFilter === d
-                            ? "bg-green-tint text-campus-green border-[#B8D6CB] font-semibold"
+                            ? "bg-green-tint text-campus-green border-[#B8D4FF] font-semibold"
                             : "bg-paper text-ink border-line"
                         )}
                       >
@@ -943,7 +943,7 @@ export const Browse: React.FC = () => {
                       className={cn(
                         "h-10 px-3 text-[13px] font-medium rounded-[6px] border text-center transition-colors",
                         sortFilter === "newest"
-                          ? "bg-green-tint text-campus-green border-[#B8D6CB] font-semibold"
+                          ? "bg-green-tint text-campus-green border-[#B8D4FF] font-semibold"
                           : "bg-paper text-ink border-line"
                       )}
                     >
@@ -955,7 +955,7 @@ export const Browse: React.FC = () => {
                       className={cn(
                         "h-10 px-3 text-[13px] font-medium rounded-[6px] border text-center transition-colors",
                         sortFilter === "oldest"
-                          ? "bg-green-tint text-campus-green border-[#B8D6CB] font-semibold"
+                          ? "bg-green-tint text-campus-green border-[#B8D4FF] font-semibold"
                           : "bg-paper text-ink border-line"
                       )}
                     >

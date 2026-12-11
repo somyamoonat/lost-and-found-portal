@@ -89,17 +89,19 @@ export const Navbar: React.FC = () => {
         />
 
         <div className="max-w-[1200px] h-full mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-          {/* Left: Wordmark */}
+          {/* Left: Official BST Logo + Portal Label */}
           <Link
-            to="/browse"
+            to="/"
             className="flex items-center text-ink hover:text-campus-green transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-green rounded-[4px] p-0.5"
-            aria-label={`${collegeConfig.institution.shortName} Lost & Found home`}
+            aria-label={`${collegeConfig.institution.name} Lost & Found home`}
           >
-            <span className="font-semibold text-[17px] tracking-tight">
-              {collegeConfig.institution.shortName}
-            </span>
+            <img
+              src="/bst-logo.svg"
+              alt={collegeConfig.institution.name}
+              className="h-6 sm:h-7 w-auto shrink-0 object-contain"
+            />
             <span className="w-[1px] h-4 bg-line mx-2.5 shrink-0" aria-hidden="true" />
-            <span className="font-normal text-[17px] tracking-tight text-ink">
+            <span className="font-medium text-[15px] sm:text-[16px] tracking-tight text-ink">
               Lost & Found
             </span>
           </Link>

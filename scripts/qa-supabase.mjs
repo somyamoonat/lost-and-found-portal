@@ -43,7 +43,7 @@ async function runSupabaseQA() {
   console.log('Dispatching realtime new item event...');
   await page.evaluate(() => {
     window.dispatchEvent(
-      new CustomEvent('sju:new-item', {
+      new CustomEvent('bst:new-item', {
         detail: {
           id: '9999',
           refCode: 'LF-9999',
@@ -110,7 +110,7 @@ async function runSupabaseQA() {
   console.log('Dispatching realtime item for Home page intake...');
   await page.evaluate(() => {
     window.dispatchEvent(
-      new CustomEvent('sju:new-item', {
+      new CustomEvent('bst:new-item', {
         detail: {
           id: '8888',
           refCode: 'LF-8888',

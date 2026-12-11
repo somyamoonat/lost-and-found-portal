@@ -48,13 +48,13 @@ export function subscribeToNewItems(callback: ItemCallback): () => void {
   };
 
   if (typeof window !== "undefined") {
-    window.addEventListener("sju:new-item", handleCustomEvent);
+    window.addEventListener("bst:new-item", handleCustomEvent);
   }
 
   return () => {
     listeners.delete(callback);
     if (typeof window !== "undefined") {
-      window.removeEventListener("sju:new-item", handleCustomEvent);
+      window.removeEventListener("bst:new-item", handleCustomEvent);
     }
   };
 }
@@ -64,6 +64,6 @@ export function subscribeToNewItems(callback: ItemCallback): () => void {
  */
 export function dispatchNewItem(item: Item): void {
   if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent("sju:new-item", { detail: item }));
+    window.dispatchEvent(new CustomEvent("bst:new-item", { detail: item }));
   }
 }

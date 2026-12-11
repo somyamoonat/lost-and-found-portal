@@ -5,18 +5,18 @@
 @import "@fontsource/ibm-plex-mono/600.css";
 
 @theme {
-  --color-paper: #F4F5F2;
+  --color-paper: #F5F7FA;
   --color-surface: #FFFFFF;
-  --color-line: #DCDFD8;
-  --color-ink: #1A2220;
-  --color-ink-muted: #5C6762;
-  --color-campus-green: #1E5B4B;
-  --color-green-tint: #E3EEE9;
-  --color-brick: #B24A2F;
-  --color-slate: #5B6770;
+  --color-line: #DFE3EA;
+  --color-ink: #101828;
+  --color-ink-muted: #525866;
+  --color-campus-green: #1371FF;
+  --color-green-tint: #EBF3FF;
+  --color-brick: #E84F03;
+  --color-slate: #525252;
   --color-tag-amber: #E3A92F;
 
-  --font-sans: "Schibsted Grotesk Variable", "Schibsted Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Instrument Sans", "Schibsted Grotesk Variable", "Schibsted Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --radius-sm: 6px;
@@ -25,21 +25,22 @@
   --radius-sheet: 12px;
   --radius-full: 9999px;
 
-  --shadow-subtle: 0 1px 2px 0 rgba(26, 34, 32, 0.05);
-  --shadow-elevated: 0 4px 12px 0 rgba(26, 34, 32, 0.08);
+  --shadow-subtle: 0 1px 2px 0 rgba(15, 35, 104, 0.05);
+  --shadow-elevated: 0 4px 12px 0 rgba(15, 35, 104, 0.08);
 }
 
 :root {
-  --color-paper: #F4F5F2;
+  --color-paper: #F5F7FA;
   --color-surface: #FFFFFF;
-  --color-line: #DCDFD8;
-  --color-ink: #1A2220;
-  --color-ink-muted: #5C6762;
-  --color-campus-green: #1E5B4B;
-  --color-green-tint: #E3EEE9;
-  --color-brick: #B24A2F;
-  --color-slate: #5B6770;
+  --color-line: #DFE3EA;
+  --color-ink: #101828;
+  --color-ink-muted: #525866;
+  --color-campus-green: #1371FF;
+  --color-green-tint: #EBF3FF;
+  --color-brick: #E84F03;
+  --color-slate: #525252;
   --color-tag-amber: #E3A92F;
+  --color-brand-navy: #0F2368;
 }
 
 body {

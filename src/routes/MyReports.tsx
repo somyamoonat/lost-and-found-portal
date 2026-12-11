@@ -414,7 +414,7 @@ export const MyReports: React.FC = () => {
                   {activeTab === "lost"
                     ? "If you misplaced an item on campus, register a report so intake staff can cross-reference surrendered articles."
                     : activeTab === "found"
-                    ? "Discovered unattended property on campus? Log it here or deliver it to Central Library Service Wing 104."
+                    ? `Discovered unattended property on campus? Log it here or deliver it to ${collegeConfig.contact.deskLocation} (${collegeConfig.contact.room}).`
                     : "When you identify your belongings in the campus catalog, submit a claim to begin custody verification."}
                 </p>
               </div>
@@ -617,7 +617,7 @@ export const MyReports: React.FC = () => {
                               </p>
                               <div className="text-[11px] text-ink-muted pt-1 border-t border-line/60 flex items-center justify-between">
                                 <span>Timestamp: {item.stages[currentStage]?.date}</span>
-                                <span>Desk location: Central Library Room 104</span>
+                                <span>Desk location: {collegeConfig.contact.deskLocation}, {collegeConfig.contact.room}</span>
                               </div>
                             </div>
 

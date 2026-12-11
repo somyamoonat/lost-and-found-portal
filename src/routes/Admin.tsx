@@ -433,7 +433,7 @@ export const Admin: React.FC = () => {
         <div className="flex items-center gap-3 text-[12px]">
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-paper border border-line text-ink">
             <span className="w-2 h-2 rounded-full bg-campus-green animate-pulse" />
-            <span>Desk open · Central Library 104</span>
+            <span>Desk open · {collegeConfig.contact.deskLocation}</span>
           </div>
 
           <div className="flex items-center rounded-[6px] border border-line overflow-hidden bg-surface">

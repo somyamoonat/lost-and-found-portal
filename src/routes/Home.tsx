@@ -243,7 +243,7 @@ export const Home: React.FC = () => {
                   <div className="pr-1.5 shrink-0">
                     <button
                       type="submit"
-                      className="h-11 px-4 bg-campus-green text-surface rounded-[6px] text-[13px] font-medium hover:bg-[#16493C] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-green cursor-pointer shrink-0 inline-flex items-center gap-1.5"
+                      className="h-11 px-4 bg-campus-green text-surface rounded-[6px] text-[13px] font-medium hover:bg-[#0B4499] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-green cursor-pointer shrink-0 inline-flex items-center gap-1.5"
                     >
                       <span>Search repository</span>
                       <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -353,7 +353,7 @@ export const Home: React.FC = () => {
                             className="flex items-center gap-3 min-w-0 flex-1 outline-none group"
                           >
                             {/* Small Category Colour Block with Lucide Icon */}
-                            <div className="w-9 h-9 rounded-[6px] bg-[#ECEFEA] border border-line/80 flex items-center justify-center shrink-0 text-ink-muted">
+                            <div className="w-9 h-9 rounded-[6px] bg-[#EEF2F6] border border-line/80 flex items-center justify-center shrink-0 text-ink-muted">
                               {getCategoryIcon(item.category)}
                             </div>
 
@@ -481,7 +481,7 @@ export const Home: React.FC = () => {
                     </div>
 
                     {/* Image / Inspection block */}
-                    <div className="relative w-full aspect-[4/3] rounded-[8px] overflow-hidden bg-[#ECEFEA] border border-line/60 my-3.5">
+                    <div className="relative w-full aspect-[4/3] rounded-[8px] overflow-hidden bg-[#EEF2F6] border border-line/60 my-3.5">
                       {recentItems[0].photo ? (
                         <img
                           src={recentItems[0].photo}
@@ -530,7 +530,7 @@ export const Home: React.FC = () => {
                   <div className="pt-2">
                     <Link
                       to={`/items/${recentItems[0].id}`}
-                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[6px] bg-campus-green text-surface text-[14px] font-medium hover:bg-[#16473A] transition-colors"
+                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[6px] bg-campus-green text-surface text-[14px] font-medium hover:bg-[#0B4499] transition-colors"
                     >
                       <span>Inspect article and file claim</span>
                       <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
@@ -567,7 +567,7 @@ export const Home: React.FC = () => {
                           </div>
 
                           {/* Category icon */}
-                          <div className="w-8 h-8 rounded-[6px] bg-[#ECEFEA] border border-line/70 flex items-center justify-center shrink-0 text-ink-muted">
+                          <div className="w-8 h-8 rounded-[6px] bg-[#EEF2F6] border border-line/70 flex items-center justify-center shrink-0 text-ink-muted">
                             {getCategoryIcon(item.category)}
                           </div>
 

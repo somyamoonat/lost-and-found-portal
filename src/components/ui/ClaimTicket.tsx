@@ -141,7 +141,7 @@ export const ClaimTicket: React.FC<ClaimTicketProps> = ({
           </div>
 
           <p className="text-[11px] text-ink-muted leading-relaxed pt-1">
-            Present this ticket along with student photo ID at Central Library Service Wing 104 to collect.
+            Present this ticket along with student photo ID at {collegeConfig.contact.deskLocation} ({collegeConfig.contact.room}) to collect.
           </p>
         </div>
       </motion.div>

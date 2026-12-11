@@ -36,7 +36,7 @@ export const Skeleton: React.FC<SkeletonProps> = ({
         repeat: Infinity,
         ease: "easeInOut",
       }}
-      className={cn("bg-[#E2E6DF]", shapeClass, className)}
+      className={cn("bg-[#E4E8EE]", shapeClass, className)}
       {...props}
     />
   );
