@@ -49,13 +49,13 @@ create trigger enforce_profile_role_change
 create or replace function public.handle_new_user()
 returns trigger as $$
 declare
-  allowed_domain text := 'stjude.edu';
+  allowed_domains text[] := array['bosscoderschool.com', 'bosscoderacademy.com'];
   extracted_domain text;
 begin
-  -- Validate university email domain
+  -- Validate institutional email domain
   extracted_domain := lower(split_part(new.email, '@', 2));
-  if extracted_domain != allowed_domain then
-    raise exception 'Signups are restricted to official @% email addresses.', allowed_domain;
+  if not (extracted_domain = any(allowed_domains)) then
+    raise exception 'Signups are restricted to official @bosscoderschool.com or @bosscoderacademy.com email addresses.';
   end if;
 
   -- Create corresponding profile
@@ -99,7 +99,7 @@ create table if not exists public.items (
   photo_path text,
   private_detail text, -- Confidential detail from finder or reporter
   reporter_id uuid references public.profiles(id) on delete set null,
-  held_at text default 'Central Library Vault, Room 104',
+  held_at text default 'Tower C, Ground Floor Student Services Desk',
   created_at timestamptz not null default now()
 );
 

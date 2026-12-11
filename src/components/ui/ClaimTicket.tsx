@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { Calendar, MapPin, Ticket } from "lucide-react";
 import { springs, easings, durations } from "@/motion/tokens";
 import { StatusChip } from "@/motion/StatusChip";
+import { collegeConfig } from "@/config/college";
 import { cn } from "@/lib/utils";
 
 export interface ClaimTicketProps {
@@ -37,7 +38,7 @@ export const ClaimTicket: React.FC<ClaimTicketProps> = ({
   refCode,
   itemTitle,
   date = "21 Nov 2026, 09:15 AM",
-  location = "Central Library Intake Vault, Room 104",
+  location = `${collegeConfig.contact.deskLocation}, ${collegeConfig.contact.room}`,
   status = "open",
   animateEntrance = true,
   className,

@@ -102,7 +102,7 @@ export const CollectionDesk: React.FC = () => {
                 {collegeConfig.contact.deskLocation}
               </h3>
               <p className="text-[13px] text-ink-muted mt-0.5">
-                {collegeConfig.contact.room} · Central Campus Quadrangle
+                {collegeConfig.contact.room} · {collegeConfig.institution.campus}
               </p>
             </div>
 
@@ -113,7 +113,7 @@ export const CollectionDesk: React.FC = () => {
               </div>
               <div className="flex items-center gap-2 text-ink-muted text-[12px]">
                 <MapPin className="w-3.5 h-3.5 text-campus-green shrink-0" strokeWidth={1.5} />
-                <span>Service Wing ground floor entry</span>
+                <span>Tower C ground floor intake</span>
               </div>
             </div>
           </div>
@@ -180,7 +180,7 @@ export const CollectionDesk: React.FC = () => {
                 </span>
               </div>
               <p className="text-[12px] text-ink-muted leading-snug">
-                Held in Room 104 intake lockers for immediate student claiming and active loss matching.
+                Held at {collegeConfig.contact.room} lockers for immediate student claiming and active loss matching.
               </p>
             </div>
 

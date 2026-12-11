@@ -117,12 +117,12 @@ export const Home: React.FC = () => {
       type: "found",
       title: "Stainless travel tumbler (matte black)",
       category: "bottles-mugs",
-      location: "Main Library & Research Commons",
-      buildingCode: "MLC",
+      location: collegeConfig.buildings[0]?.name || "Tower C — Academic & Smart Classrooms",
+      buildingCode: collegeConfig.buildings[0]?.code || "TWC",
       occurredAt: new Date().toISOString(),
       status: "open",
       photo: null,
-      description: "Just handed in to Room 104 desk personnel.",
+      description: `Just handed in to ${collegeConfig.contact.room}.`,
       timeAgo: "Just now",
     };
 
@@ -305,7 +305,7 @@ export const Home: React.FC = () => {
                       </h3>
                     </div>
                     <p className="text-[12px] text-ink-muted mt-0.5">
-                      Intake Vault Room 104 · Realtime physical intake
+                      {collegeConfig.contact.deskLocation} · Realtime physical intake
                     </p>
                   </div>
 
@@ -504,7 +504,7 @@ export const Home: React.FC = () => {
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between gap-2">
                         <StatusChip status={recentItems[0].status} />
-                        <span className="text-[12px] text-ink-muted">Room 104 Vault</span>
+                        <span className="text-[12px] text-ink-muted">{collegeConfig.contact.room}</span>
                       </div>
                       <h3 className="text-[17px] font-semibold text-ink leading-snug pt-1">
                         {recentItems[0].title}

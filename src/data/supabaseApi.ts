@@ -22,12 +22,12 @@ export function mapDbItemToClient(row: any): Item {
   }
 
   // Derive building code from location or text
-  let buildingCode = "MLC";
-  if (row.location.includes("Science")) buildingCode = "SQL";
-  else if (row.location.includes("Union") || row.location.includes("Dining")) buildingCode = "SUD";
-  else if (row.location.includes("Engineering")) buildingCode = "FEH";
-  else if (row.location.includes("Athletics") || row.location.includes("Recreation")) buildingCode = "ARC";
-  else if (row.location.includes("Arts")) buildingCode = "FAP";
+  let buildingCode = "TWC";
+  if (row.location.includes("Lab") || row.location.includes("Innovation")) buildingCode = "LAB";
+  else if (row.location.includes("Reading") || row.location.includes("Lounge")) buildingCode = "RDL";
+  else if (row.location.includes("Hostel") || row.location.includes("Dining")) buildingCode = "HST";
+  else if (row.location.includes("Sports") || row.location.includes("Recreation")) buildingCode = "SPR";
+  else if (row.location.includes("Sattva") || row.location.includes("Grounds")) buildingCode = "SGC";
 
   // Build public photo URL if path is in storage
   let photoUrl = row.photo_path;
@@ -49,7 +49,7 @@ export function mapDbItemToClient(row: any): Item {
     photo: photoUrl || null,
     description: row.description,
     timeAgo,
-    currentlyHeldAt: row.held_at || "Central Library Vault, Room 104",
+    currentlyHeldAt: row.held_at || "Tower C, Ground Floor Student Services Desk",
     finderNotes: row.private_detail || undefined,
     thumbnails: [
       { id: "front", label: "Intake perspective", angle: "Primary angle" },

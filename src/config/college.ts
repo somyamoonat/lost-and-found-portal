@@ -30,8 +30,12 @@ export interface CollegeConfig {
     shortName: string;
     division: string;
     campus: string;
+    address: string;
     portalTitle: string;
     portalSubtitle: string;
+    emailDomain: string;
+    acceptedEmailDomains: string[];
+    studentIdPrefix: string;
   };
   contact: {
     deskLocation: string;
@@ -59,20 +63,24 @@ export interface CollegeConfig {
 
 export const collegeConfig: CollegeConfig = {
   institution: {
-    name: "St. Jude University",
-    shortName: "SJU",
-    division: "Campus Safety and Student Services",
-    campus: "North Quad & Central Campus",
+    name: "Bosscoder School of Technology",
+    shortName: "BST",
+    division: "Student Services & Campus Operations",
+    campus: "Sattva Global City, Bengaluru",
+    address: "Ground Floor, Tower C, Sattva Global City, Mysore Road, RV Vidyaniketan, Rajarajeshwari Nagar, Bengaluru, Karnataka 560059",
     portalTitle: "Campus lost and found",
-    portalSubtitle: "Official repository for lost property across university grounds, libraries, and facilities.",
+    portalSubtitle: "Official lost-and-found registry for Bosscoder School of Technology at Sattva Global City, Bengaluru.",
+    emailDomain: "bosscoderschool.com",
+    acceptedEmailDomains: ["bosscoderschool.com", "bosscoderacademy.com"],
+    studentIdPrefix: "BST-",
   },
   contact: {
-    deskLocation: "Central Library Commons",
-    room: "Service Wing 104",
-    phone: "(555) 019-2831",
-    email: "lostfound@stjude.edu",
-    emergencyPhone: "(555) 019-2999",
-    inquiryNotice: "Physical item pickups require university identification or government-issued photo ID.",
+    deskLocation: "Tower C, Sattva Global City",
+    room: "Ground Floor, Student Services Desk",
+    phone: "+91 70424 50115",
+    email: "admissions@bosscoderschool.com",
+    emergencyPhone: "+91 79824 98235",
+    inquiryNotice: "Physical item pickups require a BST student ID or government-issued photo ID.",
   },
   deskHours: {
     schedule: [
@@ -84,62 +92,62 @@ export const collegeConfig: CollegeConfig = {
       { day: "Saturday", hours: "10:00 – 14:00", isOpen: true },
       { day: "Sunday", hours: "Closed", isOpen: false },
     ],
-    holidayNote: "Closed on university holidays and reading recess periods.",
+    holidayNote: "Hours subject to campus calendar; confirm with Student Services.",
   },
   policy: {
     standardRetentionDays: 90,
     highValueRetentionDays: 180,
-    dispositionMethod: "Donation to verified regional non-profits or certified electronic recycling.",
+    dispositionMethod: "Donation to verified local non-profits or certified electronic recycling.",
     claimVerificationRequirements: [
-      "Physical photo identification (student ID, driver licence, or passport)",
+      "Physical photo identification (BST student ID, Aadhaar, driving licence, or passport)",
       "Detailed corroborating item details (lock screen description, serial number, distinctive markings)",
-      "Sign-off signature on physical release log at Central Desk",
+      "Sign-off signature on physical release log at Tower C Student Services Desk",
     ],
     unclaimedHandlingNotice:
-      "All registered articles are preserved under vault supervision for 90 days. Items unclaimed past the statutory retention timeline are transferred for charitable donation or university salvage according to institutional governance.",
+      "All registered articles are preserved under vault supervision for 90 days. Items unclaimed past the statutory retention timeline are transferred for charitable donation or campus salvage according to institutional governance.",
   },
   buildings: [
     {
-      id: "bldg-lib",
-      name: "Main Library & Research Commons",
-      code: "MLC",
-      zone: "Central",
-      description: "Quiet reading rooms, stacks, digital media lab, and basement study cafe.",
+      id: "bldg-tower-c",
+      name: "Tower C — Academic & Smart Classrooms",
+      code: "TWC",
+      zone: "Tower C",
+      description: "Ground floor Student Services intake desk, smart classrooms, and lecture spaces.",
     },
     {
-      id: "bldg-union",
-      name: "Student Union & Dining Hall",
-      code: "SUD",
-      zone: "North",
-      description: "Food court, campus bookstore, student government offices, and lounge areas.",
+      id: "bldg-labs",
+      name: "Coding & Deep-Tech Innovation Labs",
+      code: "LAB",
+      zone: "Academic",
+      description: "Applied AI labs, engineering workstations, and collaborative project zones.",
     },
     {
-      id: "bldg-sci",
-      name: "Science Quad & Laboratories",
-      code: "SQL",
-      zone: "West",
-      description: "Biology, chemistry, and physics lecture halls, teaching labs, and atrium.",
+      id: "bldg-reading",
+      name: "Reading Rooms & Collaborative Lounges",
+      code: "RDL",
+      zone: "Campus",
+      description: "Quiet study areas, peer-learning spaces, and common student lounges.",
     },
     {
-      id: "bldg-eng",
-      name: "Founders Engineering Hall",
-      code: "FEH",
-      zone: "East",
-      description: "Computer labs, robotics makerspace, and civil engineering workshop.",
+      id: "bldg-hostel",
+      name: "Micro-Campus Hostel & Dining",
+      code: "HST",
+      zone: "Residential",
+      description: "Student residential blocks, dining hall and mess, and common study rooms.",
     },
     {
-      id: "bldg-rec",
-      name: "Athletics & Recreation Complex",
-      code: "ARC",
-      zone: "South",
-      description: "Gymnasium, indoor running track, pool locker rooms, and squash courts.",
+      id: "bldg-sports",
+      name: "Sports & Recreation Zones",
+      code: "SPR",
+      zone: "Outdoors",
+      description: "Basketball court, cricket ground, football field, and badminton courts.",
     },
     {
-      id: "bldg-art",
-      name: "Fine Arts Pavilion",
-      code: "FAP",
-      zone: "West",
-      description: "Art studios, recital theatre, gallery spaces, and music practice rooms.",
+      id: "bldg-campus",
+      name: "Sattva Global City Grounds & Entry",
+      code: "SGC",
+      zone: "Tech Park",
+      description: "Tech park walkways, shuttle bay, and Tower C main entrance.",
     },
   ],
   categories: [

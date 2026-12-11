@@ -171,8 +171,11 @@ export const auth = {
 };
 
 export const getCollegeDomain = (): string => {
-  const parts = collegeConfig.contact.email.split("@");
-  return parts.length > 1 ? parts[1].toLowerCase() : "stjude.edu";
+  return collegeConfig.institution.emailDomain.toLowerCase();
+};
+
+export const getAcceptedCollegeDomains = (): string[] => {
+  return collegeConfig.institution.acceptedEmailDomains.map((d) => d.toLowerCase());
 };
 
 export function useAuth() {

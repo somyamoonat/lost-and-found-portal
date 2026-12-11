@@ -61,7 +61,7 @@ const STEP_TITLES = [
   "Review",
 ];
 
-const LOCAL_STORAGE_KEY = "sju_report_draft";
+const LOCAL_STORAGE_KEY = "bst_report_draft";
 
 export const Report: React.FC = () => {
   const navigate = useNavigate();
@@ -97,7 +97,7 @@ export const Report: React.FC = () => {
   const [color, setColor] = useState("");
   const [brand, setBrand] = useState("");
 
-  const [building, setBuilding] = useState(collegeConfig.buildings[0]?.id || "bldg-lib");
+  const [building, setBuilding] = useState(collegeConfig.buildings[0]?.id || "bldg-tower-c");
   const [spot, setSpot] = useState("");
   const [dateTime, setDateTime] = useState("2026-11-21T10:30");
 

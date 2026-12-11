@@ -25,7 +25,7 @@ const phases: ProtocolPhase[] = [
     title: "Physical intake and logging",
     icon: <Inbox className="w-5 h-5 text-campus-green" strokeWidth={1.5} />,
     summary:
-      "Surrendered articles are cataloged within two hours of intake, photographed for internal verification, and secured in Central Library Room 104 vaults.",
+      "Surrendered articles are cataloged within two hours of intake, photographed for internal verification, and secured at the Tower C Student Services Desk.",
     requirement: "Confidential identifying markings are withheld from public view.",
   },
   {
@@ -35,7 +35,7 @@ const phases: ProtocolPhase[] = [
     icon: <Search className="w-5 h-5 text-campus-green" strokeWidth={1.5} />,
     summary:
       "The registry automatically cross-references surrendered articles against active student loss reports twice daily using category taxonomy and campus location proximity.",
-    requirement: "Potential matches dispatch automated university email alerts.",
+    requirement: "Potential matches dispatch automated campus email alerts.",
   },
   {
     phase: "PHASE 03",
@@ -52,7 +52,7 @@ const phases: ProtocolPhase[] = [
     title: "Handover and sign-off",
     icon: <CheckCircle2 className="w-5 h-5 text-campus-green" strokeWidth={1.5} />,
     summary:
-      "Verified articles are released in person at Room 104 upon presenting an official university photo ID and providing a physical custody release signature.",
+      "Verified articles are released in person at Tower C Ground Floor upon presenting an official BST student ID or government photo ID and signing the custody log.",
     requirement: "Generates an official custody certificate archived for 90 days.",
   },
 ];
@@ -82,7 +82,7 @@ export const HowItWorks: React.FC = () => {
           </p>
         </div>
         <span className="text-[12px] text-ink-muted shrink-0 self-start sm:self-auto font-mono bg-paper px-2 py-0.5 rounded border border-line">
-          Room 104 Standard Operating Procedure
+          Tower C Standard Operating Procedure
         </span>
       </div>
 

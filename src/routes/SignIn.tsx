@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { Lock, AlertCircle, CheckCircle2, ShieldCheck, ArrowRight } from "lucide-react";
 import { collegeConfig } from "@/config/college";
-import { auth, useAuth, getCollegeDomain } from "@/auth";
+import { auth, useAuth, getCollegeDomain, getAcceptedCollegeDomains } from "@/auth";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/motion/Toast";
 import { durations } from "@/motion/tokens";
@@ -18,6 +18,7 @@ export const SignIn: React.FC = () => {
   const redirectPath = searchParams.get("redirect") || "/my-reports";
   const collegeDomain = getCollegeDomain();
   const authConfigured = auth.isConfigured();
+  const acceptedDomains = getAcceptedCollegeDomains();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -29,13 +30,15 @@ export const SignIn: React.FC = () => {
     const trimmed = email.trim().toLowerCase();
 
     if (!trimmed) {
-      errs.email = "University email is required.";
-    } else if (!trimmed.endsWith(`@${collegeDomain}`)) {
-      errs.email = `Please use your university email ending with @${collegeDomain}.`;
+      errs.email = "Campus email is required.";
+    } else if (!acceptedDomains.some((d) => trimmed.endsWith(`@${d}`))) {
+      errs.email = `Please use your institutional email ending with @${acceptedDomains.join(" or @")}.`;
     }
 
     if (!password) {
-      errs.password = "University password is required.";
+      errs.password = "Password is required.";
+    } else if (password.length < 4) {
+      errs.password = "Password must be at least 4 characters.";
     }
 
     setErrors(errs);
@@ -141,7 +144,7 @@ export const SignIn: React.FC = () => {
               {/* University Email */}
               <div className="space-y-1.5">
                 <label htmlFor="signin-email" className="block text-[14px] font-medium text-ink select-none">
-                  University email address <span className="text-brick">*</span>
+                  Campus email address <span className="text-brick">*</span>
                 </label>
                 <input
                   id="signin-email"
@@ -163,7 +166,7 @@ export const SignIn: React.FC = () => {
                   )}
                 />
                 <div className="flex items-center justify-between text-[12px] text-ink-muted pt-0.5">
-                  <span>Must end with @{collegeDomain}</span>
+                  <span>Accepted: @{acceptedDomains.join(" or @")}</span>
                 </div>
                 <AnimatePresence>
                   {errors.email && (
@@ -262,7 +265,7 @@ export const SignIn: React.FC = () => {
                 "Track status and custody history of reports you have filed",
                 "Submit and verify ownership claims for surrendered property",
                 "Receive instant alerts when matching articles are handed in",
-                "Access official custody passes for Central Library Desk collection",
+                "Access official custody passes for Tower C Student Services collection",
                 "Withdraw or update claims when items are safely recovered",
               ].map((item, idx) => (
                 <li key={idx} className="flex items-start gap-2.5">
@@ -275,7 +278,7 @@ export const SignIn: React.FC = () => {
             <div className="pt-4 border-t border-line text-[12px] text-ink-muted leading-relaxed space-y-1">
               <div className="font-medium text-ink">Intake desk verification policy</div>
               <p>
-                Pickups at Central Library Commons Room 104 require matching physical student or faculty photo ID along with your reference pass.
+                Pickups at {collegeConfig.contact.deskLocation} ({collegeConfig.contact.room}) require matching physical student or faculty photo ID along with your reference pass.
               </p>
             </div>
           </div>

@@ -27,7 +27,10 @@ export const Footer: React.FC = () => {
 
             <div className="text-[14px] text-ink leading-relaxed space-y-1">
               <p>
-                {collegeConfig.contact.deskLocation}, {collegeConfig.contact.room}
+                {collegeConfig.contact.deskLocation} — {collegeConfig.contact.room}
+              </p>
+              <p className="text-[13px] text-ink-muted">
+                {collegeConfig.institution.address}
               </p>
               <p className="text-ink-muted">
                 Telephone: <span className="text-ink font-medium">{collegeConfig.contact.phone}</span>
