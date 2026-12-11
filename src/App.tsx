@@ -1,6 +1,7 @@
 import React from "react";
 import {
   createBrowserRouter,
+  Navigate,
   RouterProvider,
 } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -16,6 +17,28 @@ import { NotFound } from "./routes/NotFound";
 import { StyleguideRoute } from "./routes/Styleguide";
 import { MotionProvider } from "./motion/MotionProvider";
 import { ToastProvider } from "./motion/Toast";
+import { useAuth } from "./auth";
+
+const AccountAccess: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { user, isLoading } = useAuth();
+
+  if (isLoading) {
+    return <div className="max-w-[1200px] mx-auto px-6 py-16 text-[14px] text-ink-muted">Checking your account…</div>;
+  }
+  if (!user) return <Navigate to="/sign-in?redirect=/my-reports" replace />;
+  return <>{children}</>;
+};
+
+const AdminAccess: React.FC = () => {
+  const { user, isLoading } = useAuth();
+
+  if (isLoading) {
+    return <div className="max-w-[1200px] mx-auto px-6 py-16 text-[14px] text-ink-muted">Checking administrator access…</div>;
+  }
+  if (!user) return <Navigate to="/sign-in?redirect=/admin" replace />;
+  if (user.role !== "admin") return <Navigate to="/browse" replace />;
+  return <Admin />;
+};
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -50,11 +73,11 @@ const router = createBrowserRouter([
       },
       {
         path: "my-reports",
-        element: <MyReports />,
+        element: <AccountAccess><MyReports /></AccountAccess>,
       },
       {
         path: "admin",
-        element: <Admin />,
+        element: <AdminAccess />,
       },
       {
         path: "sign-in",

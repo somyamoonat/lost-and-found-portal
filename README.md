@@ -33,7 +33,7 @@ A production-quality campus lost and found repository designed for institutional
 
 ## Backend & Database Setup (Supabase)
 
-The portal can run completely against a live Supabase project or seamlessly against the built-in mock backend.
+The portal can use Supabase for authentication and production data, or use the in-memory mock backend for data demonstrations. Mock mode does not simulate a signed-in user; authentication is unavailable without valid Supabase credentials.
 
 ### 1. Environment Variables
 
@@ -50,11 +50,28 @@ VITE_SUPABASE_ANON_KEY=your-anon-key-here
 VITE_USE_MOCK=false
 ```
 
-When `VITE_USE_MOCK=true` or when credentials are left as placeholders, the portal automatically falls back to the in-memory mock API without errors.
+Set `VITE_USE_MOCK=false` and provide a valid Supabase project URL and anon key to enable Supabase data and real email/password authentication. If mock mode is enabled or credentials are missing, sample data can still be used, but sign-in is disabled; the app never creates a simulated authenticated session.
 
-### 2. Database Schema & RLS Migrations
+### 2. Supabase Auth
 
-Apply the migration in [supabase/migrations/20261121000000_initial_schema.sql](supabase/migrations/20261121000000_initial_schema.sql) through the Supabase Dashboard SQL Editor or Supabase CLI:
+In Supabase, enable the Email provider and configure the project's Site URL and redirect URLs for your local and deployed app origins. Create accounts through the Supabase Auth dashboard or a trusted invitation flow. The database trigger restricts account creation to the university domain and always provisions new accounts as students.
+
+Do not use user metadata to grant roles. After verifying a staff account, an authorized database administrator can promote it explicitly:
+
+```sql
+update public.profiles
+set role = 'admin'
+where email = 'verified.staff@stjude.edu';
+```
+
+The `20261210000000_harden_auth.sql` migration demotes existing admin roles to student as a precaution against roles that may have been set through untrusted metadata. Verify and re-promote legitimate staff after applying it.
+
+### 3. Database Schema & RLS Migrations
+
+Apply both migrations in timestamp order through the Supabase Dashboard SQL Editor or Supabase CLI:
+
+1. [supabase/migrations/20261121000000_initial_schema.sql](supabase/migrations/20261121000000_initial_schema.sql)
+2. [supabase/migrations/20261210000000_harden_auth.sql](supabase/migrations/20261210000000_harden_auth.sql)
 
 - **Profiles**: `profiles(id, name, role 'student'|'admin', email)` linked to `auth.users`. Includes trigger enforcing `@stjude.edu` university domain.
 - **Items**: `items(id, ref_code, type 'lost'|'found', title, description, category, location, occurred_at, status, photo_path, private_detail, reporter_id, held_at, created_at)`.
@@ -70,7 +87,7 @@ Apply the migration in [supabase/migrations/20261121000000_initial_schema.sql](s
 
 To populate realistic sample campus items, execute [supabase/seed.sql](supabase/seed.sql).
 
-### 3. Realtime & TanStack Query
+### 4. Realtime & TanStack Query
 
 - **Realtime Channel**: Subscribes to `public:items` table insertions.
   - On **Home** (`/`), new found items glide into the top of "Handed in today" with a 1.2s amber outline.
@@ -85,7 +102,7 @@ To populate realistic sample campus items, execute [supabase/seed.sql](supabase/
 - `/report` — Missing property intake submission form
 - `/my-reports` — Claimant tracking records for active and closed reports
 - `/admin` — Campus safety custody desk console and release sign-off
-- `/sign-in` — University single sign-on (SSO) authentication
+- `/sign-in` — Supabase Auth email/password sign-in
 - `*` — 404 page featuring the swinging `LF-404` luggage-tag motif on a damped rotation spring
 - `/styleguide` — Interactive design and motion system specification laboratory
 

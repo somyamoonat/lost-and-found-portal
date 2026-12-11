@@ -218,9 +218,13 @@ export const supabaseApi = {
     const item = await this.getItemById(id);
     if (!item) throw new Error("Item not found");
 
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError) throw authError;
+    if (!authData.user) throw new Error("Sign in with your university account before submitting a claim.");
+
     const { error: claimErr } = await supabase.from("claims").insert({
       item_id: item.id,
-      claimant_id: (await supabase.auth.getUser()).data.user?.id || item.id,
+      claimant_id: authData.user.id,
       description: claimData.description,
       identifying_detail: claimData.identifyingDetail,
       proof_path: claimData.proofFileName || null,

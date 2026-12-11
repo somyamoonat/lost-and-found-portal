@@ -1,123 +1,189 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
+import type { User as SupabaseUser } from "@supabase/supabase-js";
 import { collegeConfig } from "./config/college";
+import { isMockMode, supabase } from "./lib/supabase";
 
 export interface User {
   id: string;
   email: string;
   name: string;
-  studentId: string;
-  department: string;
+  role?: "student" | "admin";
 }
 
-const AUTH_STORAGE_KEY = "sju_authenticated_user";
+interface AuthState {
+  user: User | null;
+  loading: boolean;
+}
 
-/**
- * Returns the institutional email domain from college config.
- */
-export const getCollegeDomain = (): string => {
-  const contactEmail = collegeConfig.contact.email;
-  const parts = contactEmail.split("@");
-  return parts.length > 1 ? parts[1].toLowerCase() : "stjude.edu";
+const listeners = new Set<(state: AuthState) => void>();
+let state: AuthState = { user: null, loading: Boolean(supabase) };
+let initialized = false;
+let profileRequest = 0;
+
+const publish = (nextState: AuthState) => {
+  state = nextState;
+  listeners.forEach((listener) => listener(state));
 };
 
-// Global observable listeners for auth state synchronization
-const listeners = new Set<(user: User | null) => void>();
+const fallbackName = (email: string) => {
+  const handle = email.split("@")[0] || "University user";
+  return handle
+    .replace(/[._-]+/g, " ")
+    .split(" ")
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+};
 
+const mapAuthUser = (authUser: SupabaseUser): User => {
+  const email = authUser.email || "";
+  const metadataName = authUser.user_metadata?.name;
+  return {
+    id: authUser.id,
+    email,
+    name: typeof metadataName === "string" && metadataName.trim() ? metadataName : fallbackName(email),
+  };
+};
+
+/** Load non-authoritative display/profile data. Authorization remains enforced by RLS. */
+const loadProfile = async (authUser: SupabaseUser) => {
+  if (!supabase) return;
+  const requestId = ++profileRequest;
+
+  try {
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("name, role")
+      .eq("id", authUser.id)
+      .maybeSingle();
+
+    if (error) throw error;
+    if (requestId !== profileRequest || state.user?.id !== authUser.id) return;
+
+    publish({
+      loading: false,
+      user: data
+        ? {
+            ...state.user,
+            name: data.name || state.user.name,
+            role: data.role === "admin" ? "admin" : "student",
+          }
+        : state.user,
+    });
+  } catch (error) {
+    // The auth session is still valid if the optional profile lookup fails.
+    console.warn("Could not load the signed-in user's profile:", error);
+    if (requestId === profileRequest && state.user?.id === authUser.id) {
+      publish({ ...state, loading: false });
+    }
+  }
+};
+
+const applySessionUser = (authUser: SupabaseUser | null) => {
+  profileRequest += 1;
+  if (!authUser) {
+    publish({ user: null, loading: false });
+    return;
+  }
+
+  publish({ user: mapAuthUser(authUser), loading: true });
+  // Avoid making another Supabase request inside onAuthStateChange's callback.
+  window.setTimeout(() => void loadProfile(authUser), 0);
+};
+
+const initialize = () => {
+  if (initialized) return;
+  initialized = true;
+
+  if (!supabase) {
+    publish({ user: null, loading: false });
+    return;
+  }
+
+  supabase.auth.onAuthStateChange((_event, session) => {
+    applySessionUser(session?.user ?? null);
+  });
+
+  void supabase.auth.getSession().then(({ data: sessionData, error }) => {
+    if (error) throw error;
+    // The auth listener may already have delivered a newer session.
+    if (state.loading || !state.user) {
+      applySessionUser(sessionData.session?.user ?? null);
+    }
+  }).catch((error) => {
+    console.error("Could not restore the Supabase session:", error);
+    publish({ user: null, loading: false });
+  });
+};
+
+/**
+ * Supabase Auth-backed identity. Mock data mode deliberately does not simulate
+ * sign-in: a demo session must never be mistaken for a verified identity.
+ */
 export const auth = {
-  getUser(): User | null {
-    try {
-      const data = localStorage.getItem(AUTH_STORAGE_KEY);
-      if (!data) return null;
-      return JSON.parse(data);
-    } catch {
-      return null;
-    }
+  isConfigured(): boolean {
+    return Boolean(supabase) && !isMockMode;
   },
 
-  isAuthenticated(): boolean {
-    return this.getUser() !== null;
+  getState(): AuthState {
+    return state;
   },
 
-  /**
-   * Mock authentication:
-   * Only permits emails ending with the configured college domain.
-   */
-  async signIn(email: string, password: string): Promise<{ success: boolean; user?: User; error?: string }> {
-    // 350ms simulated network latency
-    await new Promise((resolve) => setTimeout(resolve, 350));
-
-    const trimmedEmail = email.trim().toLowerCase();
-    const domain = getCollegeDomain();
-
-    if (!trimmedEmail) {
-      return { success: false, error: "University email is required." };
-    }
-
-    if (!trimmedEmail.endsWith(`@${domain}`)) {
-      return {
-        success: false,
-        error: `Please use your university email ending with @${domain}.`,
-      };
-    }
-
-    if (!password) {
-      return { success: false, error: "University password is required." };
-    }
-
-    if (password.length < 4) {
-      return { success: false, error: "Password must be at least 4 characters." };
-    }
-
-    // Derive realistic user name from email handle
-    const handle = trimmedEmail.split("@")[0].replace(/[._]/g, " ");
-    const formattedName = handle
-      .split(" ")
-      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-      .join(" ");
-
-    const user: User = {
-      id: "usr-" + Math.random().toString(36).substring(2, 8),
-      email: trimmedEmail,
-      name: formattedName || "University Student",
-      studentId: "SJU-" + Math.floor(10000 + Math.random() * 90000),
-      department: "Campus Safety & Student Services",
-    };
-
-    try {
-      localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
-    } catch {
-      // Ignore quota errors in private browsing
-    }
-
-    listeners.forEach((listener) => listener(user));
-    return { success: true, user };
-  },
-
-  signOut(): void {
-    localStorage.removeItem(AUTH_STORAGE_KEY);
-    listeners.forEach((listener) => listener(null));
-  },
-
-  subscribe(listener: (user: User | null) => void): () => void {
+  subscribe(listener: (nextState: AuthState) => void): () => void {
     listeners.add(listener);
+    listener(state);
+    initialize();
     return () => {
       listeners.delete(listener);
     };
   },
+
+  async signIn(email: string, password: string): Promise<{ success: boolean; user?: User; error?: string }> {
+    if (!supabase || isMockMode) {
+      return {
+        success: false,
+        error: "Authentication is not configured. Add valid Supabase credentials and set VITE_USE_MOCK=false.",
+      };
+    }
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: email.trim().toLowerCase(),
+      password,
+    });
+
+    if (error) return { success: false, error: error.message };
+    if (!data.user) return { success: false, error: "Supabase did not return an authenticated user." };
+
+    applySessionUser(data.user);
+    return { success: true, user: mapAuthUser(data.user) };
+  },
+
+  async signOut(): Promise<void> {
+    if (!supabase || isMockMode) {
+      applySessionUser(null);
+      return;
+    }
+
+    const { error } = await supabase.auth.signOut();
+    if (error) throw error;
+    applySessionUser(null);
+  },
+};
+
+export const getCollegeDomain = (): string => {
+  const parts = collegeConfig.contact.email.split("@");
+  return parts.length > 1 ? parts[1].toLowerCase() : "stjude.edu";
 };
 
 export function useAuth() {
-  const [user, setUser] = useState<User | null>(() => auth.getUser());
+  const [authState, setAuthState] = useState<AuthState>(() => auth.getState());
 
-  useEffect(() => {
-    return auth.subscribe((u) => {
-      setUser(u);
-    });
-  }, []);
+  useEffect(() => auth.subscribe(setAuthState), []);
 
   return {
-    user,
-    isAuthenticated: !!user,
+    user: authState.user,
+    isAuthenticated: !!authState.user,
+    isLoading: authState.loading,
     signIn: auth.signIn,
     signOut: auth.signOut,
   };
