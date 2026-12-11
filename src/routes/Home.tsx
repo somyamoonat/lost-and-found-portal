@@ -161,7 +161,7 @@ export const Home: React.FC = () => {
           <img
             src="/bst-campus.jpg"
             alt=""
-            className="h-full w-full object-cover object-center opacity-[0.14]"
+            className="h-full w-full object-cover object-center opacity-[0.22]"
           />
         </div>
 
