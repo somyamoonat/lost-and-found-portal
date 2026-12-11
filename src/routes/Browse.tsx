@@ -15,6 +15,7 @@ import { api } from "@/data/api";
 import type { Item } from "@/data/items";
 import { subscribeToNewItems } from "@/data/realtime";
 import { ItemCard } from "@/components/ui/ItemCard";
+import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
 import { AnimatedNumber } from "@/motion/AnimatedNumber";
 import { Skeleton } from "@/motion/Skeleton";
@@ -325,48 +326,47 @@ export const Browse: React.FC = () => {
               </div>
 
               {/* Campus Building Select (Desktop) */}
-              <div className="hidden lg:block shrink-0">
-                <select
+              <div className="hidden lg:block shrink-0 w-[220px]">
+                <Select
+                  ariaLabel="Filter by location"
                   value={buildingFilter}
-                  onChange={(e) => updateParams({ building: e.target.value })}
-                  aria-label="Filter by location"
-                  className="h-10 px-3 text-[13px] font-medium text-ink bg-paper border border-line rounded-[4px] outline-none cursor-pointer hover:border-campus-green focus-visible:ring-2 focus-visible:ring-campus-green"
-                >
-                  <option value="all">All buildings</option>
-                  {collegeConfig.buildings.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.name} ({b.code})
-                    </option>
-                  ))}
-                </select>
+                  onValueChange={(val) => updateParams({ building: val })}
+                  options={[
+                    { value: "all", label: "All buildings" },
+                    ...collegeConfig.buildings.map((b) => ({
+                      value: b.id,
+                      label: `${b.name} (${b.code})`,
+                    })),
+                  ]}
+                />
               </div>
 
               {/* Date Filter (Desktop) */}
-              <div className="hidden lg:block shrink-0">
-                <select
+              <div className="hidden lg:block shrink-0 w-[140px]">
+                <Select
+                  ariaLabel="Filter by date range"
                   value={dateFilter}
-                  onChange={(e) => updateParams({ date: e.target.value })}
-                  aria-label="Filter by date range"
-                  className="h-10 px-3 text-[13px] font-medium text-ink bg-paper border border-line rounded-[4px] outline-none cursor-pointer hover:border-campus-green focus-visible:ring-2 focus-visible:ring-campus-green"
-                >
-                  <option value="any">Any time</option>
-                  <option value="today">Today</option>
-                  <option value="week">Last 7 days</option>
-                  <option value="month">Last 30 days</option>
-                </select>
+                  onValueChange={(val) => updateParams({ date: val })}
+                  options={[
+                    { value: "any", label: "Any time" },
+                    { value: "today", label: "Today" },
+                    { value: "week", label: "Last 7 days" },
+                    { value: "month", label: "Last 30 days" },
+                  ]}
+                />
               </div>
 
               {/* Sort Filter (Desktop) */}
-              <div className="hidden lg:block shrink-0">
-                <select
+              <div className="hidden lg:block shrink-0 w-[140px]">
+                <Select
+                  ariaLabel="Sort property"
                   value={sortFilter}
-                  onChange={(e) => updateParams({ sort: e.target.value })}
-                  aria-label="Sort property"
-                  className="h-10 px-3 text-[13px] font-medium text-ink bg-paper border border-line rounded-[4px] outline-none cursor-pointer hover:border-campus-green focus-visible:ring-2 focus-visible:ring-campus-green"
-                >
-                  <option value="newest">Newest first</option>
-                  <option value="oldest">Oldest first</option>
-                </select>
+                  onValueChange={(val) => updateParams({ sort: val })}
+                  options={[
+                    { value: "newest", label: "Newest first" },
+                    { value: "oldest", label: "Oldest first" },
+                  ]}
+                />
               </div>
 
               {/* Mobile Filter Sheet Trigger Button */}

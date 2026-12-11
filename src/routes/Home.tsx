@@ -14,6 +14,7 @@ import { type Item } from "@/data/items";
 import { subscribeToNewItems } from "@/data/realtime";
 import { getCategoryIcon } from "@/components/ui/ItemCard";
 import { StatusChip } from "@/motion/StatusChip";
+import { Select } from "@/components/ui/Select";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { CollectionDesk } from "@/components/home/CollectionDesk";
 import { Skeleton } from "@/motion/Skeleton";
@@ -212,19 +213,21 @@ export const Home: React.FC = () => {
                 <div className="w-[1px] h-6 bg-line shrink-0 hidden sm:block" />
 
                 <div className="shrink-0 hidden sm:block px-1">
-                  <select
+                  <Select
+                    variant="inline"
+                    align="end"
+                    ariaLabel="Filter by category"
                     value={selectedCategory}
-                    onChange={(e) => setSelectedCategory(e.target.value)}
-                    aria-label="Filter by category"
-                    className="h-10 px-3 text-[13px] font-medium text-ink bg-transparent outline-none cursor-pointer hover:text-campus-green"
-                  >
-                    <option value="all">All categories</option>
-                    {collegeConfig.categories.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.label}
-                      </option>
-                    ))}
-                  </select>
+                    onValueChange={setSelectedCategory}
+                    triggerClassName="min-w-[140px] max-w-[190px]"
+                    options={[
+                      { value: "all", label: "All categories" },
+                      ...collegeConfig.categories.map((c) => ({
+                        value: c.id,
+                        label: c.label,
+                      })),
+                    ]}
+                  />
                 </div>
 
                 <div className="pr-1.5 shrink-0">
