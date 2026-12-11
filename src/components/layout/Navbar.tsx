@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { motion, useScroll, useTransform, AnimatePresence } from "motion/react";
-import { User, LogOut } from "lucide-react";
+import { motion, AnimatePresence } from "motion/react";
+import { User, LogOut, Search, PlusCircle, ClipboardList, ArrowRight } from "lucide-react";
 import { collegeConfig } from "@/config/college";
 import { Button } from "@/components/ui/Button";
 import { springs, durations, easings } from "@/motion/tokens";
@@ -15,10 +15,10 @@ interface NavLinkItem {
   href: string;
 }
 
-const navLinks: NavLinkItem[] = [
-  { label: "Browse", href: "/browse" },
-  { label: "Report an item", href: "/report" },
-  { label: "My reports", href: "/my-reports" },
+const navLinks: (NavLinkItem & { icon: React.ReactNode })[] = [
+  { label: "Browse", href: "/browse", icon: <Search className="w-3.5 h-3.5" strokeWidth={1.5} /> },
+  { label: "Report an item", href: "/report", icon: <PlusCircle className="w-3.5 h-3.5" strokeWidth={1.5} /> },
+  { label: "My reports", href: "/my-reports", icon: <ClipboardList className="w-3.5 h-3.5" strokeWidth={1.5} /> },
 ];
 
 /**
@@ -35,11 +35,6 @@ export const Navbar: React.FC = () => {
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { user, isAuthenticated, signOut } = useAuth();
-
-  // Scroll-linked sticky animations
-  const { scrollY } = useScroll();
-  const navHeight = useTransform(scrollY, [0, 24], [68, 60]);
-  const borderOpacity = useTransform(scrollY, [0, 24], [0, 1]);
 
   // Lock body scroll when mobile menu is open
   useEffect(() => {
@@ -82,36 +77,31 @@ export const Navbar: React.FC = () => {
 
   return (
     <>
-      <motion.header
-        style={{ height: navHeight }}
-        className="sticky top-0 z-40 w-full bg-surface select-none"
-      >
-        {/* 1px bottom border that fades in after 24px scroll */}
-        <motion.div
-          style={{ opacity: borderOpacity }}
-          className="absolute inset-x-0 bottom-0 h-[1px] bg-line pointer-events-none"
-        />
-
-        <div className="max-w-[1280px] h-full mx-auto px-4 sm:px-6 lg:px-10 flex items-center justify-between">
-          {/* Left: Official BST Logo + Portal Label */}
+      <header className="sticky top-0 z-40 w-full pointer-events-none select-none py-3">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-3">
+          {/* Left Floating Pill: Official BST Logo + Lost & Found */}
           <Link
             to="/"
-            className="flex items-center text-ink hover:text-campus-green transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-green rounded-[4px] p-0.5"
+            className="pointer-events-auto inline-flex items-center bg-surface border border-line rounded-full px-3.5 sm:px-4 h-11 shadow-subtle hover:border-ink/35 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-green"
             aria-label={`${collegeConfig.institution.name} Lost & Found home`}
           >
             <img
               src="/bst-logo.svg"
               alt={collegeConfig.institution.name}
-              className="h-6 sm:h-7 w-auto shrink-0 object-contain"
+              className="h-5 sm:h-6 w-auto shrink-0 object-contain"
             />
-            <span className="w-[1px] h-4 bg-line mx-2.5 shrink-0" aria-hidden="true" />
-            <span className="font-medium text-[15px] sm:text-[16px] tracking-tight text-ink">
+            <span className="w-[1px] h-3.5 bg-line mx-2.5 shrink-0" aria-hidden="true" />
+            <span className="font-medium text-[13px] sm:text-[14px] tracking-tight text-ink whitespace-nowrap">
               Lost & Found
             </span>
+            <span className="w-1.5 h-1.5 rounded-full bg-campus-green ml-2 shrink-0" aria-hidden="true" />
           </Link>
 
-          {/* Desktop Navigation Links (with sliding layoutId underline) */}
-          <nav className="hidden md:flex items-center gap-2">
+          {/* Center Floating Pill: Desktop Navigation Links with Icons */}
+          <nav
+            aria-label="Primary navigation"
+            className="pointer-events-auto hidden md:flex items-center gap-1 bg-surface border border-line rounded-full p-1 h-11 shadow-subtle"
+          >
             {navLinks.map((link) => {
               const active = isActiveLink(link.href);
               return (
@@ -119,62 +109,57 @@ export const Navbar: React.FC = () => {
                   key={link.href}
                   to={link.href}
                   className={cn(
-                    "relative px-3.5 py-2 text-[13px] font-medium tracking-[0.02em] transition-colors rounded-[4px] outline-none",
+                    "relative inline-flex items-center gap-1.5 px-3.5 h-full text-[12px] font-mono uppercase tracking-[0.06em] rounded-full transition-colors outline-none",
                     "focus-visible:ring-2 focus-visible:ring-campus-green",
-                    active ? "text-ink font-semibold" : "text-ink-muted hover:text-ink"
+                    active ? "text-surface font-semibold" : "text-ink-muted hover:text-ink"
                   )}
                 >
-                  <span>{link.label}</span>
                   {active && (
                     <motion.div
-                      layoutId="nav-active-underline"
+                      layoutId="nav-active-pill"
                       transition={springs.snappy}
-                      className="absolute bottom-0 left-2 right-2 h-[2px] bg-campus-green"
+                      className="absolute inset-0 bg-ink rounded-full"
                     />
                   )}
+                  <span className="relative z-10 flex items-center gap-1.5">
+                    {link.icon}
+                    <span>{link.label}</span>
+                  </span>
                 </Link>
               );
             })}
           </nav>
 
-          {/* Right Action Cluster */}
-          <div className="flex items-center gap-2 sm:gap-3">
-            {/* Primary Report Button */}
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => navigate("/report")}
-              className="hidden sm:inline-flex"
-            >
-              Report an item
-            </Button>
-
+          {/* Right Floating Pill Cluster: Notifications, Auth & Primary CTA */}
+          <div className="pointer-events-auto flex items-center gap-1.5 bg-surface border border-line rounded-full p-1 h-11 shadow-subtle">
             {/* Notification Bell Popover */}
-            <NotificationPopover />
+            <div className="px-0.5">
+              <NotificationPopover />
+            </div>
 
             {/* User Avatar / Sign In */}
             {isAuthenticated && user ? (
-              <div className="hidden sm:flex items-center gap-1.5 pl-1">
+              <div className="hidden sm:flex items-center gap-1 pl-0.5">
                 <Link
                   to="/my-reports"
                   className={cn(
-                    "flex items-center gap-2 px-2.5 py-1.5 text-[13px] font-medium text-ink-muted hover:text-ink hover:bg-paper rounded-[6px] transition-colors border border-transparent hover:border-line",
+                    "flex items-center gap-1.5 px-2.5 h-9 text-[12px] font-medium text-ink-muted hover:text-ink hover:bg-paper rounded-full transition-colors",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-green",
-                    location.pathname === "/my-reports" && "text-campus-green font-semibold"
+                    location.pathname === "/my-reports" && "text-ink font-semibold bg-paper"
                   )}
                   title={`Signed in as ${user.email}`}
                 >
                   <div className="w-6 h-6 rounded-full bg-green-tint text-campus-green font-semibold text-[11px] flex items-center justify-center border border-campus-green/30">
                     {user.name.charAt(0) || "U"}
                   </div>
-                  <span className="truncate max-w-[100px]">{user.name.split(" ")[0]}</span>
+                  <span className="truncate max-w-[90px]">{user.name.split(" ")[0]}</span>
                 </Link>
                 <button
                   type="button"
                   onClick={() => void signOut().catch((error) => console.error("Supabase sign-out failed:", error))}
                   aria-label="Sign out"
                   title="Sign out of campus portal"
-                  className="p-1.5 text-ink-muted hover:text-brick hover:bg-paper rounded-[6px] transition-colors"
+                  className="p-2 text-ink-muted hover:text-brick hover:bg-paper rounded-full transition-colors"
                 >
                   <LogOut className="w-3.5 h-3.5" strokeWidth={1.5} />
                 </button>
@@ -183,17 +168,25 @@ export const Navbar: React.FC = () => {
               <Link
                 to="/sign-in"
                 className={cn(
-                  "hidden sm:flex items-center gap-2 px-2.5 py-1.5 text-[13px] font-medium text-ink-muted hover:text-ink hover:bg-paper rounded-[6px] transition-colors border border-transparent hover:border-line",
+                  "hidden sm:inline-flex items-center gap-1.5 px-3 h-9 text-[12px] font-medium text-ink-muted hover:text-ink hover:bg-paper rounded-full transition-colors",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-green",
-                  location.pathname === "/sign-in" && "text-campus-green font-semibold"
+                  location.pathname === "/sign-in" && "text-ink font-semibold bg-paper"
                 )}
               >
-                <div className="w-6 h-6 rounded-full bg-paper border border-line flex items-center justify-center text-ink">
-                  <User className="w-3.5 h-3.5" strokeWidth={1.5} />
-                </div>
+                <User className="w-3.5 h-3.5" strokeWidth={1.5} />
                 <span>Sign in</span>
               </Link>
             )}
+
+            {/* Primary Report CTA Pill */}
+            <button
+              type="button"
+              onClick={() => navigate("/report")}
+              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-ink text-surface text-[12px] font-mono uppercase tracking-[0.06em] font-medium hover:bg-campus-green transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-green"
+            >
+              <span>Report</span>
+              <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+            </button>
 
             {/* Mobile Menu Morphing Hamburger Button */}
             <button
@@ -201,22 +194,19 @@ export const Navbar: React.FC = () => {
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label={mobileMenuOpen ? "Close menu" : "Open navigation menu"}
               aria-expanded={mobileMenuOpen}
-              className="md:hidden p-2 rounded-[6px] text-ink hover:bg-paper transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-green flex flex-col justify-center items-center w-9 h-9"
+              className="md:hidden p-2 rounded-full text-ink hover:bg-paper transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-green flex flex-col justify-center items-center w-9 h-9"
             >
               <div className="w-4 h-3.5 relative flex flex-col justify-between">
-                {/* Top line */}
                 <motion.span
                   animate={mobileMenuOpen ? { rotate: 45, y: 6 } : { rotate: 0, y: 0 }}
                   transition={springs.snappy}
                   className="w-full h-[1.5px] bg-ink block origin-center"
                 />
-                {/* Middle line */}
                 <motion.span
                   animate={mobileMenuOpen ? { opacity: 0 } : { opacity: 1 }}
                   transition={{ duration: durations.microExit }}
                   className="w-full h-[1.5px] bg-ink block"
                 />
-                {/* Bottom line */}
                 <motion.span
                   animate={mobileMenuOpen ? { rotate: -45, y: -6 } : { rotate: 0, y: 0 }}
                   transition={springs.snappy}
@@ -226,7 +216,7 @@ export const Navbar: React.FC = () => {
             </button>
           </div>
         </div>
-      </motion.header>
+      </header>
 
       {/* Mobile Drawer Sheet */}
       <AnimatePresence>
