@@ -77,7 +77,7 @@ export const Navbar: React.FC = () => {
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full pointer-events-none select-none py-3">
+      <header className="fixed top-0 inset-x-0 z-40 pointer-events-none select-none py-3">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-3">
           {/* Left Floating Pill: Official BST Logo + Lost & Found */}
           <Link

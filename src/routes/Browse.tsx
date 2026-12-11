@@ -259,7 +259,7 @@ export const Browse: React.FC = () => {
           STICKY TOOLBAR (directly below the navbar at top-[60px])
           Solid surface background, 1px line border, strictly NO blur, NO shadow.
           ========================================================================= */}
-      <div className="sticky top-[60px] z-30 bg-surface border-b border-line">
+      <div className="sticky top-[68px] z-30 bg-surface border-b border-line">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 space-y-3">
           {/* Main Controls Row */}
           <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">

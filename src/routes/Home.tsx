@@ -34,6 +34,7 @@ const quickPicks = [
 export const Home: React.FC = () => {
   const navigate = useNavigate();
   const heroRef = useRef<HTMLElement>(null);
+  const todayRef = useRef<HTMLElement>(null);
 
   // Search state
   const [searchQuery, setSearchQuery] = useState("");
@@ -145,7 +146,7 @@ export const Home: React.FC = () => {
           ========================================================================= */}
       <section
         ref={heroRef}
-        className="relative overflow-hidden bg-surface border-b border-line pt-8 pb-16 sm:pt-10 sm:pb-24"
+        className="relative overflow-hidden bg-surface border-b border-line pt-24 pb-16 sm:pt-28 sm:pb-24"
       >
         {/* Very light campus building photo fading top to bottom */}
         <div
@@ -301,8 +302,12 @@ export const Home: React.FC = () => {
           (02) HANDED IN TODAY — ATELIERS INTERACTIVE SHOWCASE (Warm Stone #F5F3EE)
           Left: Large Gallery Stage | Right: 01-04 Selector Tabs + Specs + CTA
           ========================================================================= */}
-      <section className="bg-paper border-b border-line py-16 sm:py-24">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 space-y-10">
+      <section
+        ref={todayRef}
+        className="relative overflow-hidden bg-paper border-b border-line py-16 sm:py-24"
+      >
+        <InteractiveGridBg containerRef={todayRef} />
+        <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 space-y-10">
           {/* Editorial Index Header */}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-line">
             <div className="space-y-1">

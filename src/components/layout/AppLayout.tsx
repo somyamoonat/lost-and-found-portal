@@ -54,7 +54,7 @@ export const AppLayout: React.FC = () => {
       <Navbar />
 
       {/* Main Content Area with Overlapping popLayout Transitions */}
-      <main className="flex-1 relative w-full overflow-x-hidden">
+      <main className={`flex-1 relative w-full overflow-x-hidden ${location.pathname !== "/" ? "pt-[68px]" : ""}`}>
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.div
             key={location.pathname}
