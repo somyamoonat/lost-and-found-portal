@@ -147,6 +147,24 @@ export const Home: React.FC = () => {
         ref={heroRef}
         className="relative overflow-hidden bg-surface border-b border-line pt-8 pb-16 sm:pt-10 sm:pb-24"
       >
+        {/* Very light campus building photo fading top to bottom */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 select-none overflow-hidden"
+          style={{
+            WebkitMaskImage:
+              "linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 55%, rgba(0,0,0,0) 100%)",
+            maskImage:
+              "linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 55%, rgba(0,0,0,0) 100%)",
+          }}
+        >
+          <img
+            src="/bst-campus.jpg"
+            alt=""
+            className="h-full w-full object-cover object-center opacity-[0.14]"
+          />
+        </div>
+
         <InteractiveGridBg containerRef={heroRef} />
 
         <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10">
