@@ -1,59 +1,42 @@
 import React from "react";
 import { motion, useScroll, useSpring } from "motion/react";
-import {
-  Inbox,
-  Search,
-  ShieldCheck,
-  CheckCircle2,
-  FileText,
-} from "lucide-react";
-import { springs, transitions } from "@/motion/tokens";
+import { transitions, springs } from "@/motion/tokens";
 
 interface ProtocolPhase {
-  phase: string;
-  tag: string;
+  num: string;
   title: string;
-  icon: React.ReactNode;
   summary: string;
-  requirement: string;
+  rule: string;
 }
 
 const phases: ProtocolPhase[] = [
   {
-    phase: "PHASE 01",
-    tag: "Vault Lodgment",
-    title: "Physical intake and logging",
-    icon: <Inbox className="w-5 h-5 text-campus-green" strokeWidth={1.5} />,
+    num: "01",
+    title: "Physical intake",
     summary:
-      "Surrendered articles are cataloged within two hours of intake, photographed for internal verification, and secured at the Tower C Student Services Desk.",
-    requirement: "Confidential identifying markings are withheld from public view.",
+      "Surrendered items are logged within two hours, photographed internally, and stored at Tower C Student Services.",
+    rule: "Private marks stay hidden",
   },
   {
-    phase: "PHASE 02",
-    tag: "Cross-Reference",
-    title: "Loss registry matching",
-    icon: <Search className="w-5 h-5 text-campus-green" strokeWidth={1.5} />,
+    num: "02",
+    title: "Registry match",
     summary:
-      "The registry automatically cross-references surrendered articles against active student loss reports twice daily using category taxonomy and campus location proximity.",
-    requirement: "Potential matches dispatch automated campus email alerts.",
+      "Lost filings are cross-referenced twice daily by category, brand, and campus zone for fast matching.",
+    rule: "Instant campus email alerts",
   },
   {
-    phase: "PHASE 03",
-    tag: "Ownership Audit",
-    title: "Double-sided verification",
-    icon: <ShieldCheck className="w-5 h-5 text-campus-green" strokeWidth={1.5} />,
+    num: "03",
+    title: "Blind verification",
     summary:
-      "Claimants must submit private proof only the owner would know—such as lock screen credentials, purchase serial invoices, or concealed scratch markings.",
-    requirement: "Desk attendants cross-verify statements against private intake notes.",
+      "Claimants share one identifying detail only the owner knows—lock screen, serial number, or contents.",
+    rule: "Verified by staff attendants",
   },
   {
-    phase: "PHASE 04",
-    tag: "Custody Release",
-    title: "Handover and sign-off",
-    icon: <CheckCircle2 className="w-5 h-5 text-campus-green" strokeWidth={1.5} />,
+    num: "04",
+    title: "Desk handover",
     summary:
-      "Verified articles are released in person at Tower C Ground Floor upon presenting an official BST student ID or government photo ID and signing the custody log.",
-    requirement: "Generates an official custody certificate archived for 90 days.",
+      "Verified articles are released in person at Tower C Ground Floor with your BST student or government ID.",
+    rule: "90-day custody archive",
   },
 ];
 
@@ -68,72 +51,54 @@ export const HowItWorks: React.FC = () => {
   const smoothProgress = useSpring(scrollYProgress, springs.soft);
 
   return (
-    <section ref={containerRef} className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-line pb-3">
+    <section ref={containerRef} className="space-y-8">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <div className="flex items-center gap-1.5 text-[12px] text-campus-green font-semibold mb-1">
-            <FileText className="w-4 h-4" strokeWidth={1.5} />
-            <span>Chain-of-custody standard protocol</span>
-          </div>
-          <h2 className="type-h2 text-ink">Intake and release protocol</h2>
-          <p className="type-small text-ink-muted mt-0.5">
-            Four mandatory custody phases governing surrendered property under University Regulation §4.2.
-          </p>
+          <span className="text-[12px] font-semibold text-campus-green block mb-1">
+            Custody workflow
+          </span>
+          <h2 className="text-[28px] sm:text-[34px] font-semibold tracking-[-0.025em] text-ink">
+            How recovery works
+          </h2>
         </div>
-        <span className="text-[12px] text-ink-muted shrink-0 self-start sm:self-auto font-mono bg-paper px-2 py-0.5 rounded border border-line">
-          Tower C Standard Operating Procedure
+        <span className="text-[13px] text-ink-muted">
+          Four verified steps from intake to release
         </span>
       </div>
 
-      {/* Progress track */}
-      <div className="relative w-full h-1 bg-line rounded-full overflow-hidden">
+      {/* Scroll-linked progress hairline */}
+      <div className="relative w-full h-[2px] bg-line rounded-full overflow-hidden">
         <motion.div
           style={{ scaleX: smoothProgress, transformOrigin: "left" }}
           className="absolute inset-y-0 left-0 bg-campus-green rounded-full"
         />
       </div>
 
-      {/* 2x2 Protocol Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 pt-1">
-        {phases.map((item, idx) => (
+      {/* 4-Column Editorial Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {phases.map((item) => (
           <motion.div
-            key={item.phase}
-            whileHover={{ y: -2 }}
+            key={item.num}
+            whileHover={{ y: -3 }}
             transition={transitions.microOut}
-            className="bg-surface border border-line rounded-[10px] p-5 sm:p-6 shadow-subtle flex flex-col justify-between space-y-4 hover:border-campus-green/35 transition-colors"
+            className="bg-surface border border-line rounded-[12px] p-5 shadow-subtle flex flex-col justify-between space-y-6 hover:border-campus-green/50 transition-colors"
           >
             <div className="space-y-3">
-              {/* Card Top: Phase Tag & Icon */}
-              <div className="flex items-center justify-between pb-2.5 border-b border-line">
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-[11px] font-bold text-campus-green bg-green-tint px-2 py-0.5 rounded-[4px] border border-campus-green/20">
-                    {item.phase}
-                  </span>
-                  <span className="text-[12px] text-ink-muted font-medium">
-                    {item.tag}
-                  </span>
-                </div>
-                <div className="w-8 h-8 rounded-[6px] bg-paper border border-line flex items-center justify-center shrink-0">
-                  {item.icon}
-                </div>
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[22px] font-bold tracking-tight text-campus-green">
+                  {item.num}
+                </span>
+                <span className="text-[11px] font-medium text-ink-muted bg-paper px-2 py-0.5 rounded-full border border-line">
+                  {item.rule}
+                </span>
               </div>
 
-              {/* Title & Description */}
-              <div className="space-y-1.5">
-                <h3 className="text-[16px] font-semibold text-ink leading-snug">
-                  {idx + 1}. {item.title}
-                </h3>
-                <p className="text-[13px] text-ink-muted leading-relaxed">
-                  {item.summary}
-                </p>
-              </div>
-            </div>
-
-            {/* Requirement Footer */}
-            <div className="pt-3 border-t border-line text-[12px] text-ink-muted flex items-start gap-1.5 bg-paper/50 -mx-5 sm:-mx-6 -mb-5 sm:-mb-6 p-3.5 sm:px-5 rounded-b-[10px]">
-              <span className="font-semibold text-ink shrink-0">Custody Rule:</span>
-              <span className="leading-snug">{item.requirement}</span>
+              <h3 className="text-[17px] font-semibold text-ink leading-snug">
+                {item.title}
+              </h3>
+              <p className="text-[13px] text-ink-muted leading-relaxed">
+                {item.summary}
+              </p>
             </div>
           </motion.div>
         ))}
