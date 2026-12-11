@@ -259,12 +259,12 @@ export const Browse: React.FC = () => {
           Solid surface background, 1px line border, strictly NO blur, NO shadow.
           ========================================================================= */}
       <div className="sticky top-[60px] z-30 bg-surface border-b border-line">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 space-y-3">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 space-y-3">
           {/* Main Controls Row */}
           <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
             {/* Search Input */}
             <div className="relative flex-1 max-w-md">
-              <div className="h-10 px-3 bg-paper rounded-[6px] border border-line flex items-center transition-colors focus-within:border-campus-green focus-within:ring-2 focus-within:ring-campus-green focus-within:ring-offset-2">
+              <div className="h-10 px-3 bg-paper rounded-[4px] border border-line flex items-center transition-colors focus-within:border-campus-green focus-within:ring-2 focus-within:ring-campus-green focus-within:ring-offset-2">
                 <Search className="w-4 h-4 text-ink-muted shrink-0 mr-2" strokeWidth={1.5} />
                 <input
                   type="text"
@@ -297,7 +297,7 @@ export const Browse: React.FC = () => {
             {/* Desktop Filter Row: Status Segmented Control + Location + Date + Sort + View */}
             <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
               {/* Status Segmented Control (All / Lost / Found) with sliding pill via layoutId */}
-              <div className="h-10 p-1 bg-paper border border-line rounded-[6px] flex items-center shrink-0 select-none">
+              <div className="h-10 p-1 bg-paper border border-line rounded-[4px] flex items-center shrink-0 select-none">
                 {(["all", "lost", "found"] as StatusFilter[]).map((st) => {
                   const isActive = statusFilter === st;
                   const label = st === "all" ? "All" : st === "lost" ? "Lost" : "Found";
@@ -330,7 +330,7 @@ export const Browse: React.FC = () => {
                   value={buildingFilter}
                   onChange={(e) => updateParams({ building: e.target.value })}
                   aria-label="Filter by location"
-                  className="h-10 px-3 text-[13px] font-medium text-ink bg-paper border border-line rounded-[6px] outline-none cursor-pointer hover:border-campus-green focus-visible:ring-2 focus-visible:ring-campus-green"
+                  className="h-10 px-3 text-[13px] font-medium text-ink bg-paper border border-line rounded-[4px] outline-none cursor-pointer hover:border-campus-green focus-visible:ring-2 focus-visible:ring-campus-green"
                 >
                   <option value="all">All buildings</option>
                   {collegeConfig.buildings.map((b) => (
@@ -347,7 +347,7 @@ export const Browse: React.FC = () => {
                   value={dateFilter}
                   onChange={(e) => updateParams({ date: e.target.value })}
                   aria-label="Filter by date range"
-                  className="h-10 px-3 text-[13px] font-medium text-ink bg-paper border border-line rounded-[6px] outline-none cursor-pointer hover:border-campus-green focus-visible:ring-2 focus-visible:ring-campus-green"
+                  className="h-10 px-3 text-[13px] font-medium text-ink bg-paper border border-line rounded-[4px] outline-none cursor-pointer hover:border-campus-green focus-visible:ring-2 focus-visible:ring-campus-green"
                 >
                   <option value="any">Any time</option>
                   <option value="today">Today</option>
@@ -362,7 +362,7 @@ export const Browse: React.FC = () => {
                   value={sortFilter}
                   onChange={(e) => updateParams({ sort: e.target.value })}
                   aria-label="Sort property"
-                  className="h-10 px-3 text-[13px] font-medium text-ink bg-paper border border-line rounded-[6px] outline-none cursor-pointer hover:border-campus-green focus-visible:ring-2 focus-visible:ring-campus-green"
+                  className="h-10 px-3 text-[13px] font-medium text-ink bg-paper border border-line rounded-[4px] outline-none cursor-pointer hover:border-campus-green focus-visible:ring-2 focus-visible:ring-campus-green"
                 >
                   <option value="newest">Newest first</option>
                   <option value="oldest">Oldest first</option>
@@ -373,7 +373,7 @@ export const Browse: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setMobileFilterOpen(true)}
-                className="lg:hidden h-10 px-3 text-[13px] font-medium bg-paper border border-line rounded-[6px] text-ink hover:bg-surface flex items-center gap-1.5 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-green"
+                className="lg:hidden h-10 px-3 text-[13px] font-medium bg-paper border border-line rounded-[4px] text-ink hover:bg-surface flex items-center gap-1.5 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-green"
               >
                 <SlidersHorizontal className="w-3.5 h-3.5 text-campus-green" strokeWidth={1.5} />
                 <span>Filters</span>
@@ -385,7 +385,7 @@ export const Browse: React.FC = () => {
               </button>
 
               {/* View Toggle (Grid vs List) with sliding pill indicator via layoutId */}
-              <div className="h-10 p-1 bg-paper border border-line rounded-[6px] flex items-center shrink-0 select-none ml-auto">
+              <div className="h-10 p-1 bg-paper border border-line rounded-[4px] flex items-center shrink-0 select-none ml-auto">
                 <button
                   type="button"
                   onClick={() => updateParams({ view: "grid" })}
@@ -443,7 +443,7 @@ export const Browse: React.FC = () => {
                   onClick={() => toggleCategory(c.id)}
                   aria-pressed={isSelected}
                   className={cn(
-                    "px-2.5 py-1 text-[12px] font-medium rounded-[6px] border select-none transition-colors shrink-0 cursor-pointer",
+                    "px-2.5 py-1 text-[12px] font-medium rounded-[4px] border select-none transition-colors shrink-0 cursor-pointer",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-green",
                     isSelected
                       ? "bg-green-tint text-campus-green border-[#B8D4FF] font-semibold"
@@ -620,7 +620,7 @@ export const Browse: React.FC = () => {
       {/* =========================================================================
           RESULTS SECTION
           ========================================================================= */}
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         {/* Results Header with AnimatedNumber */}
         <div className="flex items-center justify-between border-b border-line pb-3">
           <div className="flex items-center gap-2">
@@ -657,7 +657,7 @@ export const Browse: React.FC = () => {
                 <Skeleton
                   shape="rect"
                   className={cn(
-                    viewMode === "grid" ? "w-full aspect-[4/3] rounded-[8px]" : "w-28 h-20 rounded-[6px] shrink-0"
+                    viewMode === "grid" ? "w-full aspect-[4/3] rounded-[8px]" : "w-28 h-20 rounded-[4px] shrink-0"
                   )}
                 />
                 <div className="space-y-2 flex-1">
@@ -839,7 +839,7 @@ export const Browse: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setMobileFilterOpen(false)}
-                  className="p-1.5 rounded-[6px] text-ink-muted hover:text-ink hover:bg-paper"
+                  className="p-1.5 rounded-[4px] text-ink-muted hover:text-ink hover:bg-paper"
                 >
                   <X className="w-4 h-4" strokeWidth={1.5} />
                 </button>
@@ -857,7 +857,7 @@ export const Browse: React.FC = () => {
                         type="button"
                         onClick={() => updateParams({ status: st === "all" ? null : st })}
                         className={cn(
-                          "h-10 px-3 text-[13px] font-medium rounded-[6px] border text-center transition-colors capitalize",
+                          "h-10 px-3 text-[13px] font-medium rounded-[4px] border text-center transition-colors capitalize",
                           statusFilter === st
                             ? "bg-green-tint text-campus-green border-[#B8D4FF] font-semibold"
                             : "bg-paper text-ink border-line"
@@ -881,7 +881,7 @@ export const Browse: React.FC = () => {
                           type="button"
                           onClick={() => toggleCategory(c.id)}
                           className={cn(
-                            "px-3 py-1.5 text-[13px] font-medium rounded-[6px] border transition-colors",
+                            "px-3 py-1.5 text-[13px] font-medium rounded-[4px] border transition-colors",
                             isSelected
                               ? "bg-green-tint text-campus-green border-[#B8D4FF] font-semibold"
                               : "bg-paper text-ink border-line"
@@ -900,7 +900,7 @@ export const Browse: React.FC = () => {
                   <select
                     value={buildingFilter}
                     onChange={(e) => updateParams({ building: e.target.value })}
-                    className="w-full h-11 px-3 text-[14px] bg-paper border border-line rounded-[6px] text-ink outline-none"
+                    className="w-full h-11 px-3 text-[14px] bg-paper border border-line rounded-[4px] text-ink outline-none"
                   >
                     <option value="all">All campus buildings</option>
                     {collegeConfig.buildings.map((b) => (
@@ -921,7 +921,7 @@ export const Browse: React.FC = () => {
                         type="button"
                         onClick={() => updateParams({ date: d })}
                         className={cn(
-                          "h-10 px-3 text-[13px] font-medium rounded-[6px] border text-center transition-colors",
+                          "h-10 px-3 text-[13px] font-medium rounded-[4px] border text-center transition-colors",
                           dateFilter === d
                             ? "bg-green-tint text-campus-green border-[#B8D4FF] font-semibold"
                             : "bg-paper text-ink border-line"
@@ -941,7 +941,7 @@ export const Browse: React.FC = () => {
                       type="button"
                       onClick={() => updateParams({ sort: "newest" })}
                       className={cn(
-                        "h-10 px-3 text-[13px] font-medium rounded-[6px] border text-center transition-colors",
+                        "h-10 px-3 text-[13px] font-medium rounded-[4px] border text-center transition-colors",
                         sortFilter === "newest"
                           ? "bg-green-tint text-campus-green border-[#B8D4FF] font-semibold"
                           : "bg-paper text-ink border-line"
@@ -953,7 +953,7 @@ export const Browse: React.FC = () => {
                       type="button"
                       onClick={() => updateParams({ sort: "oldest" })}
                       className={cn(
-                        "h-10 px-3 text-[13px] font-medium rounded-[6px] border text-center transition-colors",
+                        "h-10 px-3 text-[13px] font-medium rounded-[4px] border text-center transition-colors",
                         sortFilter === "oldest"
                           ? "bg-green-tint text-campus-green border-[#B8D4FF] font-semibold"
                           : "bg-paper text-ink border-line"

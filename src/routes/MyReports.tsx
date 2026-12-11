@@ -282,16 +282,16 @@ export const MyReports: React.FC = () => {
   };
 
   return (
-    <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
+    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-14 space-y-8">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-line pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 border-b border-line pb-6">
         <div className="space-y-1">
-          <div className="flex items-center gap-2 text-[13px] text-ink-muted">
+          <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted">
             <span>{collegeConfig.institution.shortName} Lost & Found</span>
             <span>/</span>
             <span className="text-campus-green font-medium">Claimant records</span>
           </div>
-          <h1 className="type-h1 text-ink">My submitted reports</h1>
+          <h1 className="type-h1 text-ink uppercase">My submitted reports</h1>
           <p className="type-body text-ink-muted">
             {user
               ? `Tracking active articles filed under ${user.email}.`

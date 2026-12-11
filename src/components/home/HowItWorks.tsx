@@ -1,6 +1,6 @@
 import React from "react";
 import { motion, useScroll, useSpring } from "motion/react";
-import { transitions, springs } from "@/motion/tokens";
+import { springs } from "@/motion/tokens";
 
 interface ProtocolPhase {
   num: string;
@@ -11,32 +11,32 @@ interface ProtocolPhase {
 
 const phases: ProtocolPhase[] = [
   {
-    num: "01",
+    num: "NO. 01",
     title: "Physical intake",
     summary:
       "Surrendered items are logged within two hours, photographed internally, and stored at Tower C Student Services.",
-    rule: "Private marks stay hidden",
+    rule: "Private marks withheld",
   },
   {
-    num: "02",
+    num: "NO. 02",
     title: "Registry match",
     summary:
       "Lost filings are cross-referenced twice daily by category, brand, and campus zone for fast matching.",
-    rule: "Instant campus email alerts",
+    rule: "Campus email alerts",
   },
   {
-    num: "03",
-    title: "Blind verification",
+    num: "NO. 03",
+    title: "Blind audit",
     summary:
       "Claimants share one identifying detail only the owner knows—lock screen, serial number, or contents.",
-    rule: "Verified by staff attendants",
+    rule: "Verified by staff",
   },
   {
-    num: "04",
-    title: "Desk handover",
+    num: "NO. 04",
+    title: "Desk release",
     summary:
       "Verified articles are released in person at Tower C Ground Floor with your BST student or government ID.",
-    rule: "90-day custody archive",
+    rule: "90-day archive",
   },
 ];
 
@@ -51,56 +51,54 @@ export const HowItWorks: React.FC = () => {
   const smoothProgress = useSpring(scrollYProgress, springs.soft);
 
   return (
-    <section ref={containerRef} className="space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <span className="text-[12px] font-semibold text-campus-green block mb-1">
-            Custody workflow
+    <section ref={containerRef} className="space-y-10">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-line">
+        <div className="space-y-1">
+          <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted block">
+            (04) — Custody Protocol
           </span>
-          <h2 className="text-[28px] sm:text-[34px] font-semibold tracking-[-0.025em] text-ink">
+          <h2 className="font-display text-[36px] sm:text-[48px] leading-[0.95] text-ink uppercase">
             How recovery works
           </h2>
         </div>
-        <span className="text-[13px] text-ink-muted">
-          Four verified steps from intake to release
+        <span className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+          Tower C · Standard Operating Procedure
         </span>
       </div>
 
       {/* Scroll-linked progress hairline */}
-      <div className="relative w-full h-[2px] bg-line rounded-full overflow-hidden">
+      <div className="relative w-full h-[2px] bg-line overflow-hidden">
         <motion.div
           style={{ scaleX: smoothProgress, transformOrigin: "left" }}
-          className="absolute inset-y-0 left-0 bg-campus-green rounded-full"
+          className="absolute inset-y-0 left-0 bg-ink"
         />
       </div>
 
-      {/* 4-Column Editorial Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {phases.map((item) => (
-          <motion.div
+      {/* 4-Column Architectural Index (Ateliers NO. 01 - NO. 04 style) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-0 lg:divide-x lg:divide-line">
+        {phases.map((item, idx) => (
+          <div
             key={item.num}
-            whileHover={{ y: -3 }}
-            transition={transitions.microOut}
-            className="bg-surface border border-line rounded-[12px] p-5 shadow-subtle flex flex-col justify-between space-y-6 hover:border-campus-green/50 transition-colors"
+            className={`flex flex-col justify-between space-y-6 ${
+              idx === 0 ? "lg:pr-8" : idx === 3 ? "lg:pl-8" : "lg:px-8"
+            }`}
           >
             <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-[22px] font-bold tracking-tight text-campus-green">
-                  {item.num}
-                </span>
-                <span className="text-[11px] font-medium text-ink-muted bg-paper px-2 py-0.5 rounded-full border border-line">
-                  {item.rule}
-                </span>
-              </div>
-
-              <h3 className="text-[17px] font-semibold text-ink leading-snug">
+              <span className="font-mono text-[11px] tracking-wider text-campus-green block">
+                {item.num}
+              </span>
+              <h3 className="font-display text-[28px] leading-[0.98] text-ink uppercase">
                 {item.title}
               </h3>
               <p className="text-[13px] text-ink-muted leading-relaxed">
                 {item.summary}
               </p>
             </div>
-          </motion.div>
+
+            <div className="pt-3 border-t border-line font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+              {item.rule}
+            </div>
+          </div>
         ))}
       </div>
     </section>

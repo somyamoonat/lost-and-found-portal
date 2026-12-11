@@ -78,7 +78,7 @@ export const SignIn: React.FC = () => {
     <div className="max-w-[960px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
       {/* Page Breadcrumb / Status */}
       <div className="mb-8">
-        <div className="flex items-center gap-2 text-[13px] text-ink-muted">
+        <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted">
           <span>{collegeConfig.institution.shortName} Lost & Found</span>
           <span>/</span>
           <span className="text-campus-green font-medium">Identity access</span>
@@ -89,7 +89,7 @@ export const SignIn: React.FC = () => {
         {/* Left Column: Form */}
         <div className="md:col-span-7 space-y-6">
           <div className="space-y-1.5">
-            <h1 className="type-h1 text-ink">Sign in to campus portal</h1>
+            <h1 className="type-h1 text-ink uppercase">Sign in to campus portal</h1>
             <p className="type-body text-ink-muted">
               Sign in with the university email and password registered for this portal.
             </p>
@@ -102,12 +102,12 @@ export const SignIn: React.FC = () => {
           )}
 
           {isAuthLoading ? (
-            <div role="status" className="bg-surface border border-line rounded-[12px] p-6 text-[14px] text-ink-muted">
+            <div role="status" className="bg-surface border border-line rounded-[6px] p-6 text-[14px] text-ink-muted">
               Restoring your Supabase session…
             </div>
           ) : isAuthenticated && user ? (
             /* Already signed in state */
-            <div className="bg-surface border border-line rounded-[12px] p-6 shadow-subtle space-y-4">
+            <div className="bg-surface border border-line rounded-[6px] p-6 shadow-subtle space-y-4">
               <div className="flex items-start gap-3">
                 <div className="w-9 h-9 rounded-full bg-green-tint text-campus-green font-semibold flex items-center justify-center shrink-0 border border-campus-green/20">
                   {user.name.charAt(0) || "U"}
@@ -139,7 +139,7 @@ export const SignIn: React.FC = () => {
             <form
               onSubmit={handleSignIn}
               data-testid="signin-form"
-              className="bg-surface border border-line rounded-[12px] p-6 sm:p-7 shadow-subtle space-y-5"
+              className="bg-surface border border-line rounded-[6px] p-6 sm:p-7 shadow-subtle space-y-5"
             >
               {/* University Email */}
               <div className="space-y-1.5">
@@ -255,7 +255,7 @@ export const SignIn: React.FC = () => {
 
         {/* Right Column: Plain bordered panel listing what signing in lets you do (NO illustration) */}
         <div className="md:col-span-5 space-y-4">
-          <div className="bg-surface border border-line rounded-[12px] p-6 sm:p-7 shadow-subtle space-y-5">
+          <div className="bg-surface border border-line rounded-[6px] p-6 sm:p-7 shadow-subtle space-y-5">
             <h2 className="text-[17px] font-semibold text-ink leading-snug">
               What signing in lets you do
             </h2>

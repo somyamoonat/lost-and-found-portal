@@ -38,7 +38,7 @@ export const Navbar: React.FC = () => {
 
   // Scroll-linked sticky animations
   const { scrollY } = useScroll();
-  const navHeight = useTransform(scrollY, [0, 24], [76, 60]);
+  const navHeight = useTransform(scrollY, [0, 24], [68, 60]);
   const borderOpacity = useTransform(scrollY, [0, 24], [0, 1]);
 
   // Lock body scroll when mobile menu is open
@@ -88,7 +88,7 @@ export const Navbar: React.FC = () => {
           className="absolute inset-x-0 bottom-0 h-[1px] bg-line pointer-events-none"
         />
 
-        <div className="max-w-[1200px] h-full mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+        <div className="max-w-[1280px] h-full mx-auto px-4 sm:px-6 lg:px-10 flex items-center justify-between">
           {/* Left: Official BST Logo + Portal Label */}
           <Link
             to="/"
@@ -107,7 +107,7 @@ export const Navbar: React.FC = () => {
           </Link>
 
           {/* Desktop Navigation Links (with sliding layoutId underline) */}
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="hidden md:flex items-center gap-2">
             {navLinks.map((link) => {
               const active = isActiveLink(link.href);
               return (
@@ -115,9 +115,9 @@ export const Navbar: React.FC = () => {
                   key={link.href}
                   to={link.href}
                   className={cn(
-                    "relative px-3.5 py-2 text-[14px] font-medium transition-colors rounded-[6px] outline-none",
+                    "relative px-3.5 py-2 text-[13px] font-medium tracking-[0.02em] transition-colors rounded-[4px] outline-none",
                     "focus-visible:ring-2 focus-visible:ring-campus-green",
-                    active ? "text-campus-green font-semibold" : "text-ink-muted hover:text-ink hover:bg-paper"
+                    active ? "text-ink font-semibold" : "text-ink-muted hover:text-ink"
                   )}
                 >
                   <span>{link.label}</span>

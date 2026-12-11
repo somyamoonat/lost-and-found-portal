@@ -7,8 +7,6 @@ import {
   ArrowUpRight,
   Plus,
   MapPin,
-  Clock,
-  ShieldCheck,
 } from "lucide-react";
 import { collegeConfig } from "@/config/college";
 import { api } from "@/data/api";
@@ -21,15 +19,15 @@ import { CollectionDesk } from "@/components/home/CollectionDesk";
 import { Skeleton } from "@/motion/Skeleton";
 import { Reveal } from "@/motion/Reveal";
 import { InteractiveGridBg } from "@/motion/InteractiveGridBg";
-import { easings, durations, delays, transitions } from "@/motion/tokens";
+import { easings, durations, delays, transitions, springs } from "@/motion/tokens";
 
 const quickPicks = [
-  { label: "Hostel keys", count: 12, query: "Keys" },
-  { label: "Student IDs", count: 8, query: "ID card" },
-  { label: "Phones & earbuds", count: 15, query: "Phone" },
-  { label: "Backpacks", count: 7, query: "Backpack" },
-  { label: "Calculators", count: 6, query: "Calculator" },
-  { label: "Water bottles", count: 18, query: "Water bottle" },
+  { label: "Hostel keys", query: "Keys" },
+  { label: "Student IDs", query: "ID card" },
+  { label: "Phones & earbuds", query: "Phone" },
+  { label: "Backpacks", query: "Backpack" },
+  { label: "Calculators", query: "Calculator" },
+  { label: "Water bottles", query: "Water bottle" },
 ];
 
 export const Home: React.FC = () => {
@@ -40,8 +38,9 @@ export const Home: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
 
-  // Live "Handed in today" panel state
+  // Live "Handed in today" interactive showcase state
   const [todayItems, setTodayItems] = useState<Item[]>([]);
+  const [selectedTodayIndex, setSelectedTodayIndex] = useState(0);
   const [newlyAddedId, setNewlyAddedId] = useState<string | null>(null);
 
   // Recently found items state
@@ -79,12 +78,13 @@ export const Home: React.FC = () => {
     };
   }, []);
 
-  // Realtime: subscribe to items inserts. New item animates into "Handed in today"
+  // Realtime: subscribe to items inserts. New item enters at 01 with 1.2s amber outline
   useEffect(() => {
     const unsubscribe = subscribeToNewItems((newItem: Item) => {
       if (newItem.type === "found") {
         setNewlyAddedId(newItem.id);
         setTodayItems((prev) => [newItem, ...prev.filter((i) => i.id !== newItem.id).slice(0, 3)]);
+        setSelectedTodayIndex(0);
         setTimeout(() => {
           setNewlyAddedId(null);
         }, 1200);
@@ -96,7 +96,6 @@ export const Home: React.FC = () => {
     };
   }, []);
 
-  // Handle Search Submission
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const params = new URLSearchParams();
@@ -110,7 +109,6 @@ export const Home: React.FC = () => {
     navigate(`/browse?q=${encodeURIComponent(query)}`);
   };
 
-  // Simulate new item intake for testing layout glide animation and 1.2s amber outline
   const handleSimulateNewIntake = () => {
     const randomNum = Math.floor(Math.random() * 800) + 2100;
     const newItem: Item = {
@@ -130,418 +128,430 @@ export const Home: React.FC = () => {
 
     setNewlyAddedId(newItem.id);
     setTodayItems((prev) => [newItem, ...prev.slice(0, 3)]);
+    setSelectedTodayIndex(0);
 
-    // 1.2s amber outline fade out
     setTimeout(() => {
       setNewlyAddedId(null);
     }, 1200);
   };
 
+  const activeTodayItem = todayItems[selectedTodayIndex] || todayItems[0] || null;
+
   return (
-    <div className="pb-24">
+    <div className="bg-surface">
       {/* =========================================================================
-          SECTION 1: EDITORIAL STUDIO HERO (Centered, Wide, Cursor-Reactive)
+          (01) MONUMENTAL GALLERY HERO (Ateliers-inspired, Cursor-Reactive Grid)
           ========================================================================= */}
       <section
         ref={heroRef}
-        className="relative overflow-hidden bg-surface border-b border-line pt-14 pb-16 sm:pt-20 sm:pb-24"
+        className="relative overflow-hidden bg-surface border-b border-line pt-8 pb-16 sm:pt-10 sm:pb-24"
       >
         <InteractiveGridBg containerRef={heroRef} />
 
-        <div className="relative z-10 max-w-[1040px] mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
-          {/* Minimal Studio Pill */}
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: durations.ui, ease: easings.out }}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-line shadow-subtle text-[12px] font-medium text-ink-muted"
-          >
-            <span className="w-2 h-2 rounded-full bg-campus-green" />
-            <span>
-              {collegeConfig.institution.name} · {collegeConfig.institution.campus}
+        <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10">
+          {/* Editorial top flanking captions */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-10 sm:pb-14 text-[11px] font-mono uppercase tracking-[0.08em] text-ink-muted">
+            <span className="inline-flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-campus-green" />
+              (01) — {collegeConfig.institution.name}
             </span>
-          </motion.div>
-
-          {/* Editorial Two-Line Masked Display Headline */}
-          <div className="space-y-1">
-            <div className="overflow-hidden">
-              <motion.h1
-                initial={{ y: "100%" }}
-                animate={{ y: 0 }}
-                transition={{
-                  duration: durations.page,
-                  ease: easings.out,
-                  delay: 0.0,
-                }}
-                className="text-[clamp(2.5rem,6vw,4.75rem)] font-bold tracking-[-0.035em] leading-[1.03] text-ink"
-              >
-                Lost something on campus?
-              </motion.h1>
-            </div>
-            <div className="overflow-hidden">
-              <motion.h1
-                initial={{ y: "100%" }}
-                animate={{ y: 0 }}
-                transition={{
-                  duration: durations.page,
-                  ease: easings.out,
-                  delay: delays.headlineStagger,
-                }}
-                className="text-[clamp(2.5rem,6vw,4.75rem)] font-bold tracking-[-0.035em] leading-[1.03] text-campus-green"
-              >
-                Check if it's already handed in.
-              </motion.h1>
-            </div>
+            <span>{collegeConfig.institution.campus}</span>
           </div>
 
-          {/* Concise Editorial Subline */}
-          <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: durations.step, ease: easings.out, delay: 0.16 }}
-            className="text-[16px] sm:text-[18px] text-ink-muted max-w-[54ch] mx-auto leading-relaxed"
-          >
-            Search live surrendered property logged at Tower C Student Services, verify ownership with private details, and collect with your campus ID.
-          </motion.p>
-
-          {/* Centered Command Search Bar */}
-          <motion.form
-            onSubmit={handleSearchSubmit}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: durations.step,
-              ease: easings.out,
-              delay: 0.22,
-            }}
-            className="max-w-[760px] mx-auto space-y-4"
-          >
-            <div className="h-14 sm:h-[60px] bg-surface rounded-[10px] border border-line shadow-elevated flex items-center transition-colors focus-within:border-campus-green focus-within:ring-2 focus-within:ring-campus-green focus-within:ring-offset-2">
-              <div className="pl-4 sm:pl-5 pr-2 text-ink-muted shrink-0 pointer-events-none">
-                <Search className="w-5 h-5" strokeWidth={1.5} />
-              </div>
-
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search item, brand, building, or LF-2041..."
-                aria-label="Search lost and found items"
-                className="flex-1 h-full px-2 text-[15px] text-ink placeholder:text-ink-muted/65 bg-transparent outline-none min-w-0"
-              />
-
-              <div className="w-[1px] h-7 bg-line shrink-0 hidden sm:block" />
-
-              <div className="shrink-0 hidden sm:block px-1">
-                <select
-                  value={selectedCategory}
-                  onChange={(e) => setSelectedCategory(e.target.value)}
-                  aria-label="Filter by category"
-                  className="h-10 px-3 text-[13px] font-medium text-ink bg-transparent outline-none cursor-pointer hover:text-campus-green"
+          {/* Monumental Condensed Display Headline */}
+          <div className="text-center max-w-[1040px] mx-auto space-y-6">
+            <div className="space-y-0.5">
+              <div className="overflow-hidden">
+                <motion.h1
+                  initial={{ y: "100%" }}
+                  animate={{ y: 0 }}
+                  transition={{ duration: durations.page, ease: easings.out, delay: 0 }}
+                  className="font-display text-[clamp(3.75rem,10vw,8rem)] leading-[0.88] tracking-[-0.02em] text-ink uppercase"
                 >
-                  <option value="all">All categories</option>
-                  {collegeConfig.categories.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.label}
-                    </option>
-                  ))}
-                </select>
+                  Campus Lost & Found
+                </motion.h1>
               </div>
-
-              <div className="pr-1.5 sm:pr-2 shrink-0">
-                <button
-                  type="submit"
-                  className="h-10 sm:h-11 px-4 sm:px-5 bg-campus-green text-surface rounded-[7px] text-[14px] font-medium hover:bg-[#0B4499] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-green cursor-pointer shrink-0 inline-flex items-center gap-1.5"
+              <div className="overflow-hidden">
+                <motion.p
+                  initial={{ y: "100%" }}
+                  animate={{ y: 0 }}
+                  transition={{
+                    duration: durations.page,
+                    ease: easings.out,
+                    delay: delays.headlineStagger,
+                  }}
+                  className="text-[16px] sm:text-[19px] text-ink-muted max-w-[48ch] mx-auto pt-3 leading-relaxed"
                 >
-                  <span>Search</span>
-                  <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
-                </button>
+                  Check within seconds if your lost item has been handed in at Tower C Student Services.
+                </motion.p>
               </div>
             </div>
 
-            {/* Centered Quick-Pick Chips */}
-            <motion.div
-              initial="initial"
-              animate="animate"
-              variants={{
-                animate: {
-                  transition: {
-                    staggerChildren: 0.04,
-                    delayChildren: 0.3,
-                  },
-                },
-              }}
-              className="flex flex-wrap items-center justify-center gap-2 pt-1"
+            {/* Sleek Architectural Search Bar */}
+            <motion.form
+              onSubmit={handleSearchSubmit}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: durations.step, ease: easings.out, delay: 0.2 }}
+              className="max-w-[740px] mx-auto pt-2 space-y-4"
             >
-              {quickPicks.map((chip) => (
-                <motion.button
-                  key={chip.label}
-                  type="button"
-                  variants={{
-                    initial: { opacity: 0, y: 6 },
-                    animate: {
-                      opacity: 1,
-                      y: 0,
-                      transition: { duration: durations.uiExit, ease: easings.out },
-                    },
-                  }}
-                  whileHover={{ y: -2 }}
-                  whileTap={{ scale: 0.97 }}
-                  transition={transitions.microOut}
-                  onClick={() => handleQuickPick(chip.query)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-medium bg-surface text-ink border border-line rounded-full hover:border-campus-green hover:text-campus-green transition-colors cursor-pointer select-none shadow-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-green"
-                >
-                  <span>{chip.label}</span>
-                  <span className="font-mono text-[10px] text-ink-muted">
-                    {chip.count}
-                  </span>
-                </motion.button>
-              ))}
-            </motion.div>
-          </motion.form>
+              <div className="h-14 sm:h-[58px] bg-surface rounded-[4px] border border-ink/20 shadow-elevated flex items-center transition-colors focus-within:border-campus-green focus-within:ring-2 focus-within:ring-campus-green focus-within:ring-offset-2">
+                <div className="pl-4 pr-2 text-ink-muted shrink-0 pointer-events-none">
+                  <Search className="w-4 h-4" strokeWidth={1.5} />
+                </div>
+
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search item, brand, location, or LF-2041..."
+                  aria-label="Search lost and found items"
+                  className="flex-1 h-full px-2 text-[14px] sm:text-[15px] text-ink placeholder:text-ink-muted/65 bg-transparent outline-none min-w-0"
+                />
+
+                <div className="w-[1px] h-6 bg-line shrink-0 hidden sm:block" />
+
+                <div className="shrink-0 hidden sm:block px-1">
+                  <select
+                    value={selectedCategory}
+                    onChange={(e) => setSelectedCategory(e.target.value)}
+                    aria-label="Filter by category"
+                    className="h-10 px-3 text-[13px] font-medium text-ink bg-transparent outline-none cursor-pointer hover:text-campus-green"
+                  >
+                    <option value="all">All categories</option>
+                    {collegeConfig.categories.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="pr-1.5 shrink-0">
+                  <button
+                    type="submit"
+                    className="h-10 sm:h-11 px-4 sm:px-5 bg-ink text-surface rounded-[4px] text-[13px] font-medium hover:bg-campus-green transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-green cursor-pointer shrink-0 inline-flex items-center gap-1.5"
+                  >
+                    <span>Search</span>
+                    <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  </button>
+                </div>
+              </div>
+
+              {/* Minimal Quick-Pick Links */}
+              <motion.div
+                initial="initial"
+                animate="animate"
+                variants={{
+                  animate: {
+                    transition: { staggerChildren: 0.04, delayChildren: 0.28 },
+                  },
+                }}
+                className="flex flex-wrap items-center justify-center gap-2 pt-1"
+              >
+                {quickPicks.map((chip) => (
+                  <motion.button
+                    key={chip.label}
+                    type="button"
+                    variants={{
+                      initial: { opacity: 0, y: 6 },
+                      animate: {
+                        opacity: 1,
+                        y: 0,
+                        transition: { duration: durations.uiExit, ease: easings.out },
+                      },
+                    }}
+                    whileHover={{ y: -1 }}
+                    whileTap={{ scale: 0.98 }}
+                    transition={transitions.microOut}
+                    onClick={() => handleQuickPick(chip.query)}
+                    className="px-3 py-1 text-[12px] font-medium bg-paper text-ink border border-line rounded-[4px] hover:border-ink hover:bg-surface transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-green"
+                  >
+                    {chip.label}
+                  </motion.button>
+                ))}
+              </motion.div>
+            </motion.form>
+          </div>
         </div>
       </section>
 
       {/* =========================================================================
-          SECTION 2: DARK NAVY STUDIO SHOWCASE BAND
-          High-contrast Bosscoder Navy (#08143D) bento pairing live intake feed
-          with featured custody showcase (inspired by Framer dark showcase cards).
+          (02) HANDED IN TODAY — ATELIERS INTERACTIVE SHOWCASE (Warm Stone #F5F3EE)
+          Left: Large Gallery Stage | Right: 01-04 Selector Tabs + Specs + CTA
           ========================================================================= */}
-      <section className="bg-[#08143D] text-surface py-16 sm:py-20 border-b border-[#162766]">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-          {/* Section Header */}
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-2 text-[12px] font-medium text-[#7EB3FF]">
-                <span className="w-2 h-2 rounded-full bg-[#1371FF] animate-pulse" />
-                <span>Live intake showcase · {collegeConfig.contact.deskLocation}</span>
-              </div>
-              <h2 className="text-[28px] sm:text-[36px] font-semibold tracking-[-0.025em] leading-tight text-surface">
+      <section className="bg-paper border-b border-line py-16 sm:py-24">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 space-y-10">
+          {/* Editorial Index Header */}
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-line">
+            <div className="space-y-1">
+              <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted block">
+                (02) — Live Intake Feed
+              </span>
+              <h2 className="font-display text-[36px] sm:text-[48px] leading-[0.95] text-ink uppercase">
                 Handed in today
               </h2>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-4">
               <button
                 type="button"
                 onClick={handleSimulateNewIntake}
-                title="Simulate intake arrival at custody desk"
-                className="inline-flex items-center gap-1.5 text-[12px] font-medium text-surface bg-[#10225E] px-3 py-2 rounded-[7px] border border-[#243B87] hover:border-[#1371FF] hover:bg-[#152B75] transition-colors cursor-pointer"
+                title="Simulate new intake arrival"
+                className="inline-flex items-center gap-1.5 text-[12px] font-mono uppercase tracking-wider text-ink bg-surface px-3 py-1.5 rounded-[4px] border border-line hover:border-ink transition-colors cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5 text-[#7EB3FF]" strokeWidth={1.5} />
+                <Plus className="w-3.5 h-3.5 text-campus-green" strokeWidth={1.5} />
                 <span>Simulate intake</span>
               </button>
               <Link
                 to="/browse"
-                className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#9FC4FF] hover:text-surface transition-colors"
+                className="inline-flex items-center gap-1 text-[12px] font-mono uppercase tracking-wider text-ink hover:text-campus-green transition-colors"
               >
-                <span>Browse all</span>
-                <ArrowUpRight className="w-4 h-4" strokeWidth={1.5} />
+                <span>View all</span>
+                <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
               </Link>
             </div>
           </div>
 
-          {/* Bento Grid: Left 6 cols Live Feed + Right 6 cols Featured Inspection */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-            {/* Left 6 cols: Live Handed In Today Queue */}
-            <div className="lg:col-span-6 bg-[#0D1C52] border border-[#1E3278] rounded-[14px] p-4 sm:p-5 flex flex-col justify-between space-y-4">
-              <div className="space-y-2.5">
-                <AnimatePresence initial={true}>
-                  {todayItems.map((item, idx) => {
-                    const isNew = item.id === newlyAddedId;
-                    return (
-                      <motion.div
-                        key={item.id}
-                        layout
-                        initial={{ opacity: 0, x: 20 }}
-                        animate={{
-                          opacity: 1,
-                          x: 0,
-                          outlineColor: isNew ? "#E3A92F" : "transparent",
-                        }}
-                        exit={{ opacity: 0, scale: 0.96 }}
-                        transition={{
-                          duration: durations.step,
-                          ease: easings.out,
-                          delay: idx < 4 && !newlyAddedId ? 0.36 + idx * 0.07 : 0,
-                          outlineColor: { duration: durations.tagHighlight, ease: easings.out },
-                        }}
-                        style={{
-                          outline: isNew ? "2px solid #E3A92F" : "2px solid transparent",
-                        }}
-                        whileHover={{ x: 3 }}
-                        className="p-3.5 bg-[#08143D] rounded-[10px] border border-[#1E3278] flex items-center justify-between gap-3 hover:border-[#1371FF] transition-colors"
-                      >
-                        <Link
-                          to={`/items/${item.id}`}
-                          className="flex items-center gap-3.5 min-w-0 flex-1 outline-none group"
-                        >
-                          <div className="w-10 h-10 rounded-[8px] bg-[#132566] border border-[#243B87] flex items-center justify-center shrink-0 text-[#7EB3FF]">
-                            {getCategoryIcon(item.category)}
-                          </div>
-
-                          <div className="min-w-0 flex-1">
-                            <h3 className="text-[14px] font-semibold text-surface truncate leading-tight group-hover:text-[#7EB3FF] transition-colors">
-                              {item.title}
-                            </h3>
-                            <p className="text-[12px] text-[#98A8D4] truncate mt-0.5">
-                              {item.location}
-                            </p>
-                          </div>
-                        </Link>
-
-                        <div className="shrink-0 text-right">
-                          <span className="font-mono text-[11px] font-semibold text-surface bg-[#132566] px-2 py-0.5 rounded-[5px] border border-[#294396] block">
-                            {item.refCode}
-                          </span>
-                          <span className="text-[11px] text-[#98A8D4] block mt-1">
-                            {item.timeAgo}
-                          </span>
+          {activeTodayItem ? (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+              {/* Left 6 Cols: Large Gallery Stage */}
+              <div className="lg:col-span-6">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeTodayItem.id}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{
+                      opacity: 1,
+                      y: 0,
+                      outlineColor: activeTodayItem.id === newlyAddedId ? "#E3A92F" : "transparent",
+                    }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: durations.ui, ease: easings.out }}
+                    style={{
+                      outline:
+                        activeTodayItem.id === newlyAddedId
+                          ? "2px solid #E3A92F"
+                          : "2px solid transparent",
+                    }}
+                    className="relative aspect-[4/3] bg-surface border border-line rounded-[6px] overflow-hidden flex items-center justify-center p-8 shadow-subtle"
+                  >
+                    {activeTodayItem.photo ? (
+                      <img
+                        src={activeTodayItem.photo}
+                        alt={activeTodayItem.title}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex flex-col items-center gap-3 text-center">
+                        <div className="w-16 h-16 rounded-[6px] bg-paper border border-line flex items-center justify-center text-ink">
+                          {getCategoryIcon(activeTodayItem.category)}
                         </div>
-                      </motion.div>
-                    );
-                  })}
+                        <span className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                          {activeTodayItem.category.replace("-", " ")}
+                        </span>
+                      </div>
+                    )}
+
+                    {/* Top corner stamps */}
+                    <span className="absolute top-4 left-4 font-mono text-[11px] font-semibold bg-paper px-2.5 py-1 rounded-[4px] border border-line text-ink">
+                      {activeTodayItem.refCode}
+                    </span>
+                    <div className="absolute top-4 right-4">
+                      <StatusChip status={activeTodayItem.status} />
+                    </div>
+                  </motion.div>
                 </AnimatePresence>
               </div>
 
-              <div className="pt-3 border-t border-[#1E3278] flex items-center justify-between text-[12px] text-[#98A8D4]">
-                <span>Custody status: Physical hold at {collegeConfig.contact.room}</span>
-                <Link
-                  to="/report"
-                  className="text-surface font-medium hover:text-[#7EB3FF] transition-colors inline-flex items-center gap-1"
-                >
-                  <span>File a report</span>
-                  <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
-                </Link>
-              </div>
-            </div>
+              {/* Right 6 Cols: 01/04 Selector + Specs + CTA (Ateliers Showcase Pattern) */}
+              <div className="lg:col-span-6 flex flex-col justify-between space-y-8">
+                {/* Counter + Numbered Selector Strip */}
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                      Select handed-in item
+                    </span>
+                    <span className="font-mono text-[22px] font-semibold text-ink">
+                      0{selectedTodayIndex + 1}
+                      <span className="text-[13px] text-ink-muted font-normal">
+                        {" "}/ 0{todayItems.length}
+                      </span>
+                    </span>
+                  </div>
 
-            {/* Right 6 cols: Featured Inspection Showcase Card */}
-            <div className="lg:col-span-6">
-              {loadingRecent ? (
-                <div className="h-full bg-[#0D1C52] border border-[#1E3278] rounded-[14px] p-5 space-y-4">
-                  <Skeleton shape="rect" className="w-full aspect-[16/9] rounded-[10px] opacity-20" />
-                  <Skeleton className="h-6 w-2/3 opacity-20" />
-                  <Skeleton className="h-4 w-1/2 opacity-20" />
+                  {/* 4 Clickable Item Thumbnails */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <AnimatePresence initial={false}>
+                      {todayItems.map((item, idx) => {
+                        const isSelected = idx === selectedTodayIndex;
+                        const isNew = item.id === newlyAddedId;
+                        return (
+                          <motion.button
+                            key={item.id}
+                            layout
+                            type="button"
+                            onClick={() => setSelectedTodayIndex(idx)}
+                            style={{
+                              outline: isNew ? "2px solid #E3A92F" : "2px solid transparent",
+                            }}
+                            className={`relative text-left p-3 rounded-[4px] border transition-colors cursor-pointer bg-surface ${
+                              isSelected ? "border-ink" : "border-line hover:border-ink/40"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="font-mono text-[11px] text-ink-muted">
+                                0{idx + 1}
+                              </span>
+                              <span className="text-ink-muted scale-75 origin-right">
+                                {getCategoryIcon(item.category)}
+                              </span>
+                            </div>
+                            <div className="text-[12px] font-medium text-ink truncate">
+                              {item.title}
+                            </div>
+                            {isSelected && (
+                              <motion.div
+                                layoutId="today-active-bar"
+                                transition={springs.snappy}
+                                className="absolute bottom-0 left-0 right-0 h-[2px] bg-campus-green"
+                              />
+                            )}
+                          </motion.button>
+                        );
+                      })}
+                    </AnimatePresence>
+                  </div>
                 </div>
-              ) : hasError ? (
-                <div className="h-full bg-[#0D1C52] border border-[#1E3278] rounded-[14px] p-8 flex flex-col items-center justify-center text-center space-y-3">
-                  <p className="text-[14px] text-[#98A8D4]">
-                    Unable to load recent intake property records.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => window.location.reload()}
-                    className="text-[13px] text-[#7EB3FF] font-medium hover:underline cursor-pointer"
-                  >
-                    Reload page
-                  </button>
-                </div>
-              ) : recentItems[0] ? (
-                <motion.div
-                  whileHover={{ y: -2 }}
-                  transition={transitions.microOut}
-                  className="h-full bg-[#0D1C52] border border-[#1E3278] rounded-[14px] p-5 flex flex-col justify-between space-y-5 group"
-                >
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between text-[12px]">
-                      <div className="flex items-center gap-1.5 text-[#98A8D4]">
-                        <Clock className="w-3.5 h-3.5 text-[#7EB3FF]" strokeWidth={1.5} />
-                        <span>Latest intake · {recentItems[0].timeAgo}</span>
-                      </div>
-                      <span className="font-mono text-[12px] font-bold bg-tag-amber text-[#101828] px-2 py-0.5 rounded-[5px]">
-                        {recentItems[0].refCode}
+
+                {/* Selected Item Details */}
+                <div className="space-y-4 pt-2 border-t border-line">
+                  <div className="space-y-1">
+                    <span className="font-mono text-[11px] uppercase tracking-wider text-campus-green">
+                      {activeTodayItem.buildingCode} · {activeTodayItem.timeAgo}
+                    </span>
+                    <h3 className="font-display text-[36px] sm:text-[44px] leading-[0.95] text-ink uppercase">
+                      {activeTodayItem.title}
+                    </h3>
+                    <p className="text-[14px] text-ink-muted leading-relaxed pt-1">
+                      {activeTodayItem.description}
+                    </p>
+                  </div>
+
+                  {/* 2-Column Spec Table */}
+                  <div className="grid grid-cols-2 gap-4 py-3 border-y border-line text-[13px]">
+                    <div>
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-ink-muted block">
+                        Location Found
+                      </span>
+                      <span className="font-medium text-ink mt-0.5 block truncate">
+                        {activeTodayItem.location}
                       </span>
                     </div>
-
-                    <div className="relative w-full aspect-[16/9] rounded-[10px] overflow-hidden bg-[#132566] border border-[#243B87] flex items-center justify-center">
-                      {recentItems[0].photo ? (
-                        <img
-                          src={recentItems[0].photo}
-                          alt={recentItems[0].title}
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                        />
-                      ) : (
-                        <div className="flex flex-col items-center gap-2.5 text-center p-4">
-                          <div className="w-14 h-14 rounded-[10px] bg-[#08143D] border border-[#243B87] flex items-center justify-center text-[#7EB3FF]">
-                            {getCategoryIcon(recentItems[0].category)}
-                          </div>
-                          <span className="text-[12px] font-medium text-[#98A8D4] capitalize">
-                            {recentItems[0].category.replace("-", " ")}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <h3 className="text-[20px] font-semibold text-surface leading-snug">
-                        {recentItems[0].title}
-                      </h3>
-                      <p className="text-[14px] text-[#B4C2E6] line-clamp-2 leading-relaxed">
-                        {recentItems[0].description}
-                      </p>
+                    <div>
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-ink-muted block">
+                        Custody Desk
+                      </span>
+                      <span className="font-medium text-ink mt-0.5 block truncate">
+                        {collegeConfig.contact.deskLocation}
+                      </span>
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-[#1E3278] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="flex items-center gap-2 text-[12px] text-[#98A8D4]">
-                      <MapPin className="w-3.5 h-3.5 text-[#7EB3FF] shrink-0" strokeWidth={1.5} />
-                      <span className="truncate">{recentItems[0].location}</span>
-                    </div>
+                  <div className="flex flex-wrap items-center gap-3 pt-1">
                     <Link
-                      to={`/items/${recentItems[0].id}`}
-                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-[7px] bg-campus-green text-surface text-[13px] font-medium hover:bg-[#177FFF] transition-colors shrink-0"
+                      to={`/items/${activeTodayItem.id}`}
+                      className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[4px] bg-ink text-surface text-[13px] font-medium hover:bg-campus-green transition-colors"
                     >
-                      <span>Inspect & claim</span>
-                      <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+                      <span>Inspect & claim item</span>
+                      <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+                    </Link>
+                    <Link
+                      to="/report"
+                      className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[4px] bg-surface text-ink border border-line text-[13px] font-medium hover:border-ink transition-colors"
+                    >
+                      <span>Report lost item</span>
                     </Link>
                   </div>
-                </motion.div>
-              ) : null}
+                </div>
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+              <div className="lg:col-span-6">
+                <Skeleton shape="rect" className="w-full aspect-[4/3] rounded-[6px]" />
+              </div>
+              <div className="lg:col-span-6 space-y-4">
+                <Skeleton className="h-8 w-1/3" />
+                <Skeleton className="h-12 w-3/4" />
+                <Skeleton className="h-24 w-full" />
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
       {/* =========================================================================
-          SECTION 3: RECENTLY FOUND GALLERY (Framer Template Showcase Grid)
-          Clean 3-column bento cards with crisp whitespace & hover elevation.
+          (03) RECENTLY LOGGED GALLERY GRID (White #FFFFFF Canvas)
           ========================================================================= */}
-      <section className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-20">
-        <Reveal yOffset={16} className="space-y-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div>
-              <span className="text-[12px] font-semibold text-campus-green block mb-1">
-                Campus intake catalog
-              </span>
-              <h2 className="text-[28px] sm:text-[34px] font-semibold tracking-[-0.025em] text-ink">
-                Recently logged items
-              </h2>
+      <section className="bg-surface border-b border-line py-16 sm:py-24">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10">
+          <Reveal yOffset={16} className="space-y-10">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-line">
+              <div className="space-y-1">
+                <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted block">
+                  (03) — Campus Repository
+                </span>
+                <h2 className="font-display text-[36px] sm:text-[48px] leading-[0.95] text-ink uppercase">
+                  Recently logged
+                </h2>
+              </div>
+              <Link
+                to="/browse"
+                className="inline-flex items-center gap-1.5 font-mono text-[12px] uppercase tracking-wider text-ink hover:text-campus-green transition-colors shrink-0"
+              >
+                <span>View all items</span>
+                <ArrowUpRight className="w-4 h-4" strokeWidth={1.5} />
+              </Link>
             </div>
-            <Link
-              to="/browse"
-              className="inline-flex items-center gap-1.5 text-[14px] font-medium text-ink hover:text-campus-green transition-colors shrink-0"
-            >
-              <span>View full repository</span>
-              <ArrowUpRight className="w-4 h-4" strokeWidth={1.5} />
-            </Link>
-          </div>
 
-          {!loadingRecent && !hasError && recentItems.length > 1 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {recentItems.slice(1, 7).map((item) => (
-                <motion.div
-                  key={item.id}
-                  whileHover={{ y: -3 }}
-                  transition={transitions.microOut}
+            {loadingRecent ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <div key={i} className="space-y-3">
+                    <Skeleton shape="rect" className="w-full aspect-[4/3] rounded-[6px]" />
+                    <Skeleton className="h-5 w-3/4" />
+                    <Skeleton className="h-4 w-1/2" />
+                  </div>
+                ))}
+              </div>
+            ) : hasError ? (
+              <div className="border border-line rounded-[6px] p-10 text-center space-y-3 bg-paper">
+                <p className="text-[14px] text-ink-muted">
+                  Unable to load recent intake property records.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => window.location.reload()}
+                  className="text-[13px] text-campus-green font-medium hover:underline cursor-pointer"
                 >
-                  <Link
-                    to={`/items/${item.id}`}
-                    className="group block bg-surface border border-line rounded-[12px] p-4 shadow-subtle hover:border-campus-green/50 hover:shadow-elevated transition-all h-full flex flex-col justify-between space-y-4"
+                  Reload page
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {recentItems.slice(0, 6).map((item) => (
+                  <motion.div
+                    key={item.id}
+                    whileHover={{ y: -3 }}
+                    transition={transitions.microOut}
                   >
-                    <div className="space-y-3.5">
-                      {/* 16:10 visual frame */}
-                      <div className="relative w-full aspect-[16/10] rounded-[8px] bg-[#EEF2F6] border border-line/70 overflow-hidden flex items-center justify-center">
+                    <Link
+                      to={`/items/${item.id}`}
+                      className="group block space-y-3.5"
+                    >
+                      {/* Stone Gallery Frame */}
+                      <div className="relative aspect-[4/3] rounded-[6px] bg-paper border border-line overflow-hidden flex items-center justify-center transition-colors group-hover:border-ink/40">
                         {item.photo ? (
                           <img
                             src={item.photo}
@@ -549,62 +559,61 @@ export const Home: React.FC = () => {
                             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                           />
                         ) : (
-                          <div className="flex flex-col items-center gap-1.5 text-ink-muted group-hover:text-campus-green transition-colors">
+                          <div className="flex flex-col items-center gap-2 text-ink-muted group-hover:text-ink transition-colors">
                             {getCategoryIcon(item.category)}
-                            <span className="text-[11px] font-medium capitalize">
+                            <span className="font-mono text-[10px] uppercase tracking-wider">
                               {item.category.replace("-", " ")}
                             </span>
                           </div>
                         )}
-                        <span className="absolute top-2.5 right-2.5 font-mono text-[11px] font-semibold text-ink bg-surface px-2 py-0.5 rounded-[5px] border border-line shadow-subtle">
+                        <span className="absolute top-3 left-3 font-mono text-[11px] font-semibold text-ink bg-surface px-2 py-0.5 rounded-[4px] border border-line">
                           {item.refCode}
                         </span>
-                      </div>
-
-                      <div className="space-y-1">
-                        <div className="flex items-center justify-between gap-2">
+                        <div className="absolute top-3 right-3">
                           <StatusChip status={item.status} />
-                          <span className="text-[12px] text-ink-muted">{item.timeAgo}</span>
                         </div>
-                        <h3 className="text-[16px] font-semibold text-ink truncate pt-1 group-hover:text-campus-green transition-colors">
-                          {item.title}
-                        </h3>
-                        <p className="text-[13px] text-ink-muted truncate">
-                          {item.location}
-                        </p>
                       </div>
-                    </div>
 
-                    <div className="pt-3 border-t border-line flex items-center justify-between text-[12px] text-ink-muted">
-                      <span className="inline-flex items-center gap-1">
-                        <ShieldCheck className="w-3.5 h-3.5 text-campus-green" strokeWidth={1.5} />
-                        <span>{collegeConfig.contact.deskLocation}</span>
-                      </span>
-                      <ArrowUpRight
-                        className="w-4 h-4 text-ink-muted group-hover:text-campus-green group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
-                        strokeWidth={1.5}
-                      />
-                    </div>
-                  </Link>
-                </motion.div>
-              ))}
-            </div>
-          )}
-        </Reveal>
+                      {/* Clean Gallery Caption Row */}
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="min-w-0">
+                          <h3 className="text-[16px] font-semibold text-ink truncate group-hover:text-campus-green transition-colors">
+                            {item.title}
+                          </h3>
+                          <p className="text-[13px] text-ink-muted truncate mt-0.5 flex items-center gap-1">
+                            <MapPin className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
+                            <span className="truncate">{item.location}</span>
+                          </p>
+                        </div>
+                        <span className="font-mono text-[11px] text-ink-muted shrink-0 pt-1">
+                          {item.timeAgo}
+                        </span>
+                      </div>
+                    </Link>
+                  </motion.div>
+                ))}
+              </div>
+            )}
+          </Reveal>
+        </div>
       </section>
 
       {/* =========================================================================
-          SECTION 4: HOW IT WORKS (4-Column Editorial Strip)
+          (04) RECOVERY PROTOCOL (Warm Stone #F5F3EE)
           ========================================================================= */}
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24">
-        <HowItWorks />
+      <div className="bg-paper border-b border-line py-16 sm:py-24">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10">
+          <HowItWorks />
+        </div>
       </div>
 
       {/* =========================================================================
-          SECTION 5: COLLECTION DESK
+          (05) COLLECTION DESK (White #FFFFFF)
           ========================================================================= */}
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24">
-        <CollectionDesk />
+      <div className="bg-surface py-16 sm:py-24">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10">
+          <CollectionDesk />
+        </div>
       </div>
     </div>
   );

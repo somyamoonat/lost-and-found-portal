@@ -77,8 +77,8 @@ export const ItemCard: React.FC<ItemCardProps> = ({
           layoutId={`item-card-${item.id}`}
           whileTap={{ scale: 0.99 }}
           className={cn(
-            "bg-surface border border-line rounded-[12px] p-3.5 shadow-subtle flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-colors duration-300",
-            "group-hover:border-[#5C6762] group-focus-visible:border-campus-green group-focus-visible:ring-2 group-focus-visible:ring-campus-green",
+            "bg-surface border border-line rounded-[6px] p-3.5 shadow-subtle flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-colors duration-300",
+            "group-hover:border-ink/40 group-focus-visible:border-campus-green group-focus-visible:ring-2 group-focus-visible:ring-campus-green",
             className
           )}
         >
@@ -87,7 +87,7 @@ export const ItemCard: React.FC<ItemCardProps> = ({
             <div className="relative w-24 sm:w-28 aspect-[4/3] rounded-[6px] overflow-hidden bg-paper border border-line/60 shrink-0">
               <motion.div
                 layoutId={`item-image-${item.id}`}
-                className="w-full h-full flex items-center justify-center bg-[#EEF2F6]"
+                className="w-full h-full flex items-center justify-center bg-[#F5F3EE]"
               >
                 {item.photo ? (
                   <img
@@ -145,8 +145,8 @@ export const ItemCard: React.FC<ItemCardProps> = ({
         layoutId={`item-card-${item.id}`}
         whileTap={{ scale: 0.99 }}
         className={cn(
-          "bg-surface border border-line rounded-[12px] p-3.5 shadow-subtle flex flex-col justify-between h-full transition-colors duration-300",
-          "group-hover:border-[#5C6762] group-focus-visible:border-campus-green group-focus-visible:ring-2 group-focus-visible:ring-campus-green",
+          "bg-surface border border-line rounded-[6px] p-3.5 shadow-subtle flex flex-col justify-between h-full transition-colors duration-300",
+          "group-hover:border-ink/40 group-focus-visible:border-campus-green group-focus-visible:ring-2 group-focus-visible:ring-campus-green",
           className
         )}
       >
@@ -154,7 +154,7 @@ export const ItemCard: React.FC<ItemCardProps> = ({
         <div className="relative w-full aspect-[4/3] rounded-[8px] overflow-hidden bg-paper border border-line/60 mb-3">
           <motion.div
             layoutId={`item-image-${item.id}`}
-            className="w-full h-full flex items-center justify-center bg-[#EEF2F6]"
+            className="w-full h-full flex items-center justify-center bg-[#F5F3EE]"
           >
             {item.photo ? (
               <img

@@ -55,10 +55,10 @@ export const NotFound: React.FC = () => {
 
         {/* Plain language copy */}
         <div className="space-y-3">
-          <span className="text-[13px] font-medium text-campus-green block">
+          <span className="font-mono text-[11px] uppercase tracking-wider font-medium text-campus-green block">
             Error 404
           </span>
-          <h1 className="type-h1 text-ink">Page not found</h1>
+          <h1 className="type-h1 text-ink uppercase">Page not found</h1>
           <p className="type-body text-ink-muted">
             The page or property record you requested does not exist or has been relocated within
             the campus repository. Verify the reference code or return to the property catalog.
