@@ -7,7 +7,7 @@ import {
   CheckCircle2,
   FileText,
 } from "lucide-react";
-import { springs } from "@/motion/tokens";
+import { springs, transitions } from "@/motion/tokens";
 
 interface ProtocolPhase {
   phase: string;
@@ -72,7 +72,7 @@ export const HowItWorks: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-line pb-3">
         <div>
-          <div className="flex items-center gap-1.5 text-[12px] text-campus-green font-semibold uppercase tracking-wider mb-1">
+          <div className="flex items-center gap-1.5 text-[12px] text-campus-green font-semibold mb-1">
             <FileText className="w-4 h-4" strokeWidth={1.5} />
             <span>Chain-of-custody standard protocol</span>
           </div>
@@ -97,9 +97,11 @@ export const HowItWorks: React.FC = () => {
       {/* 2x2 Protocol Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 pt-1">
         {phases.map((item, idx) => (
-          <div
+          <motion.div
             key={item.phase}
-            className="bg-surface border border-line rounded-[10px] p-5 sm:p-6 shadow-subtle flex flex-col justify-between space-y-4 hover:border-line/80 transition-colors"
+            whileHover={{ y: -2 }}
+            transition={transitions.microOut}
+            className="bg-surface border border-line rounded-[10px] p-5 sm:p-6 shadow-subtle flex flex-col justify-between space-y-4 hover:border-campus-green/35 transition-colors"
           >
             <div className="space-y-3">
               {/* Card Top: Phase Tag & Icon */}
@@ -133,7 +135,7 @@ export const HowItWorks: React.FC = () => {
               <span className="font-semibold text-ink shrink-0">Custody Rule:</span>
               <span className="leading-snug">{item.requirement}</span>
             </div>
-          </div>
+          </motion.div>
         ))}
       </div>
     </section>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 import {
@@ -20,7 +20,8 @@ import { HowItWorks } from "@/components/home/HowItWorks";
 import { CollectionDesk } from "@/components/home/CollectionDesk";
 import { Skeleton } from "@/motion/Skeleton";
 import { Reveal } from "@/motion/Reveal";
-import { easings, durations, delays } from "@/motion/tokens";
+import { InteractiveGridBg } from "@/motion/InteractiveGridBg";
+import { easings, durations, delays, transitions } from "@/motion/tokens";
 
 const quickPicks = [
   { label: "Hostel keys", count: 12, query: "Keys" },
@@ -33,6 +34,7 @@ const quickPicks = [
 
 export const Home: React.FC = () => {
   const navigate = useNavigate();
+  const heroRef = useRef<HTMLElement>(null);
 
   // Search state
   const [searchQuery, setSearchQuery] = useState("");
@@ -140,12 +142,31 @@ export const Home: React.FC = () => {
       {/* =========================================================================
           SECTION 1: HERO
           The ONE orchestrated page-load moment on this page. Total sequence < 1.2s.
+          Interactive architectural cursor-reactive background.
           ========================================================================= */}
-      <section className="border-b border-line bg-surface pt-12 pb-16 sm:pt-16 sm:pb-20">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-start">
-            {/* Left 7 Columns: Masked Headline, 56px Search, Quick-pick Chips */}
+      <section
+        ref={heroRef}
+        className="relative overflow-hidden border-b border-line bg-surface pt-12 pb-16 sm:pt-16 sm:pb-24"
+      >
+        <InteractiveGridBg containerRef={heroRef} />
+
+        <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 items-start">
+            {/* Left 7 Columns: Pill, Masked Headline, 56px Search, Quick-pick Chips */}
             <div className="lg:col-span-7 space-y-6">
+              {/* Clean Framer-style institution pill */}
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: durations.ui, ease: easings.out }}
+                className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface border border-line shadow-subtle text-[12px] font-medium text-ink-muted"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-campus-green" />
+                <span>
+                  {collegeConfig.institution.name} · {collegeConfig.institution.campus}
+                </span>
+              </motion.div>
+
               {/* Display Headline with maskedLine (split in 2 lines, 0.08s apart) */}
               <div className="space-y-1">
                 {/* Line 1 */}
@@ -281,8 +302,11 @@ export const Home: React.FC = () => {
                         transition: { duration: durations.uiExit, ease: easings.out },
                       },
                     }}
+                    whileHover={{ y: -1 }}
+                    whileTap={{ scale: 0.98 }}
+                    transition={transitions.microOut}
                     onClick={() => handleQuickPick(chip.query)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[12px] font-medium bg-surface text-ink border border-line rounded-[6px] hover:border-campus-green hover:text-campus-green transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-green"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[12px] font-medium bg-surface text-ink border border-line rounded-[6px] hover:border-campus-green hover:text-campus-green transition-colors cursor-pointer select-none shadow-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-green"
                   >
                     <span>{chip.label}</span>
                     <span className="font-mono text-[10px] text-ink-muted bg-paper px-1 py-0.2 rounded border border-line">
@@ -295,17 +319,17 @@ export const Home: React.FC = () => {
 
             {/* Right 5 Columns: Active Custody Manifest Feed */}
             <div className="lg:col-span-5">
-              <div className="bg-paper border border-line rounded-[12px] p-4 sm:p-5 shadow-subtle space-y-4">
+              <div className="bg-surface border border-line rounded-[12px] p-4 sm:p-5 shadow-elevated space-y-4">
                 <div className="flex items-start justify-between border-b border-line pb-3">
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-campus-green animate-pulse" />
-                      <h3 className="text-[14px] font-semibold text-ink leading-tight uppercase tracking-wide">
-                        Live custody manifest
+                      <h3 className="text-[14px] font-semibold text-ink leading-tight">
+                        Handed in today
                       </h3>
                     </div>
                     <p className="text-[12px] text-ink-muted mt-0.5">
-                      {collegeConfig.contact.deskLocation} · Realtime physical intake
+                      {collegeConfig.contact.deskLocation} · Realtime intake
                     </p>
                   </div>
 
@@ -346,7 +370,8 @@ export const Home: React.FC = () => {
                           style={{
                             outline: isNew ? "2px solid #E3A92F" : "2px solid transparent",
                           }}
-                          className="p-2.5 bg-surface rounded-[8px] border border-line flex items-center justify-between gap-3 shadow-subtle hover:border-[#5C6762] transition-colors"
+                          whileHover={{ x: 2 }}
+                          className="p-2.5 bg-paper/60 rounded-[8px] border border-line flex items-center justify-between gap-3 hover:bg-surface hover:border-campus-green/40 transition-colors"
                         >
                           <Link
                             to={`/items/${item.id}`}
@@ -467,7 +492,11 @@ export const Home: React.FC = () => {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               {/* Left 5 cols: Featured Intake Inspection Showcase */}
               {recentItems[0] && (
-                <div className="lg:col-span-5 bg-surface border border-line rounded-[12px] p-5 shadow-subtle flex flex-col justify-between space-y-4">
+                <motion.div
+                  whileHover={{ y: -2 }}
+                  transition={transitions.microOut}
+                  className="lg:col-span-5 bg-surface border border-line rounded-[12px] p-5 shadow-subtle flex flex-col justify-between space-y-4 group"
+                >
                   <div>
                     {/* Top Stamp Bar */}
                     <div className="flex items-center justify-between gap-2 pb-3 border-b border-line text-[12px]">
@@ -536,7 +565,7 @@ export const Home: React.FC = () => {
                       <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
                     </Link>
                   </div>
-                </div>
+                </motion.div>
               )}
 
               {/* Right 7 cols: Dense Custody Ledger */}

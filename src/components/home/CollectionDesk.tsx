@@ -57,7 +57,7 @@ export const CollectionDesk: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-line pb-3">
         <div>
-          <div className="flex items-center gap-1.5 text-[12px] text-campus-green font-semibold uppercase tracking-wider mb-1">
+          <div className="flex items-center gap-1.5 text-[12px] text-campus-green font-semibold mb-1">
             <Building className="w-4 h-4" strokeWidth={1.5} />
             <span>Central campus intake & custody facility</span>
           </div>
@@ -95,8 +95,8 @@ export const CollectionDesk: React.FC = () => {
           {/* Location & Contact Bar */}
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-line">
             <div>
-              <span className="text-[11px] font-bold text-campus-green uppercase tracking-wider block mb-1">
-                Walk-In Custody Office
+              <span className="text-[12px] font-semibold text-campus-green block mb-1">
+                Walk-in custody office
               </span>
               <h3 className="text-[18px] font-semibold text-ink leading-snug">
                 {collegeConfig.contact.deskLocation}
@@ -156,8 +156,8 @@ export const CollectionDesk: React.FC = () => {
         <div className="lg:col-span-5 bg-surface border border-line rounded-[10px] p-5 sm:p-6 shadow-subtle space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-line">
             <div>
-              <span className="font-mono text-[11px] font-bold text-campus-green uppercase tracking-wider block">
-                Statutory Protocol §4.2
+              <span className="font-mono text-[11px] font-semibold text-campus-green block">
+                Statutory protocol §4.2
               </span>
               <h3 className="text-[15px] font-semibold text-ink leading-tight mt-0.5">
                 90-day custody retention
