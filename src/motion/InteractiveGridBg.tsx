@@ -93,10 +93,10 @@ export const InteractiveGridBg: React.FC<InteractiveGridBgProps> = ({ containerR
             <path
               d="M 32 0 L 0 0 0 32"
               fill="none"
-              stroke="#EAE7E0"
+              stroke="#E2E8F0"
               strokeWidth="1"
             />
-            <circle cx="0" cy="0" r="1" fill="#C9C5BC" />
+            <circle cx="0" cy="0" r="1" fill="#CBD5E1" />
           </pattern>
         </defs>
         <rect width="100%" height="100%" fill={`url(#${patternIdBase})`} />

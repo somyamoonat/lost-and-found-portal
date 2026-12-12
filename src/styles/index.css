@@ -5,15 +5,15 @@
 @import "@fontsource/ibm-plex-mono/600.css";
 
 @theme {
-  --color-paper: #F5F3EE;
+  --color-paper: #F4F7FB;
   --color-surface: #FFFFFF;
-  --color-line: #E4E1DA;
-  --color-ink: #111111;
-  --color-ink-muted: #6B6963;
+  --color-line: #E2E8F0;
+  --color-ink: #0F172A;
+  --color-ink-muted: #475569;
   --color-campus-green: #1371FF;
   --color-green-tint: #EBF3FF;
   --color-brick: #D9480F;
-  --color-slate: #575652;
+  --color-slate: #475569;
   --color-tag-amber: #E3A92F;
 
   --font-display: "Bebas Neue", "Instrument Sans", sans-serif;
@@ -26,22 +26,22 @@
   --radius-sheet: 8px;
   --radius-full: 9999px;
 
-  --shadow-subtle: 0 1px 2px 0 rgba(17, 17, 17, 0.04);
-  --shadow-elevated: 0 8px 24px -4px rgba(17, 17, 17, 0.08);
+  --shadow-subtle: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+  --shadow-elevated: 0 8px 24px -4px rgba(15, 23, 42, 0.08);
 }
 
 :root {
-  --color-paper: #F5F3EE;
+  --color-paper: #F4F7FB;
   --color-surface: #FFFFFF;
-  --color-line: #E4E1DA;
-  --color-ink: #111111;
-  --color-ink-muted: #6B6963;
+  --color-line: #E2E8F0;
+  --color-ink: #0F172A;
+  --color-ink-muted: #475569;
   --color-campus-green: #1371FF;
   --color-green-tint: #EBF3FF;
   --color-brick: #D9480F;
-  --color-slate: #575652;
+  --color-slate: #475569;
   --color-tag-amber: #E3A92F;
-  --color-brand-navy: #0F2368;
+  --color-brand-navy: #08143D;
 }
 
 body {

@@ -14,7 +14,7 @@ export const Footer: React.FC = () => {
   };
 
   return (
-    <footer className="bg-[#141413] text-[#F5F3EE] mt-auto border-t border-[#2A2926]">
+    <footer className="bg-[#08143D] text-[#E2E8F0] mt-auto border-t border-[#162766]">
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-16">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-12">
           {/* Left 4 Cols: Monumental Statement & Campus Identity */}
@@ -25,12 +25,12 @@ export const Footer: React.FC = () => {
                 <br />
                 RECOVERY
               </h2>
-              <p className="text-[13px] text-[#A8A49B] mt-3 leading-relaxed max-w-[34ch]">
+              <p className="text-[13px] text-[#98A8D4] mt-3 leading-relaxed max-w-[34ch]">
                 Official lost-and-found repository for {collegeConfig.institution.name} at {collegeConfig.institution.campus}.
               </p>
             </div>
 
-            <div className="pt-2 text-[12px] text-[#8E8A81] leading-relaxed">
+            <div className="pt-2 text-[12px] text-[#7E90C2] leading-relaxed">
               Articles unclaimed after 90 days are donated or securely disposed in accordance with campus policy.
             </div>
           </div>
@@ -38,7 +38,7 @@ export const Footer: React.FC = () => {
           {/* Middle 4 Cols: Directory Columns */}
           <div className="md:col-span-4 grid grid-cols-2 gap-6 text-[13px]">
             <div className="space-y-3">
-              <span className="font-mono text-[11px] uppercase tracking-wider text-[#8E8A81] block">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-[#7E90C2] block">
                 Repository
               </span>
               <nav className="flex flex-col space-y-2">
@@ -55,7 +55,7 @@ export const Footer: React.FC = () => {
             </div>
 
             <div className="space-y-3">
-              <span className="font-mono text-[11px] uppercase tracking-wider text-[#8E8A81] block">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-[#7E90C2] block">
                 Operations
               </span>
               <nav className="flex flex-col space-y-2">
@@ -81,13 +81,13 @@ export const Footer: React.FC = () => {
               <p className="font-medium text-white">
                 {collegeConfig.contact.deskLocation} — {collegeConfig.contact.room}
               </p>
-              <p className="text-[#A8A49B] text-[12px]">
+              <p className="text-[#98A8D4] text-[12px]">
                 {collegeConfig.institution.address}
               </p>
-              <p className="pt-1 font-mono text-[12px] text-[#E5E2DC]">
+              <p className="pt-1 font-mono text-[12px] text-[#E2E8F0]">
                 {collegeConfig.contact.phone} · {collegeConfig.contact.email}
               </p>
-              <p className="text-[12px] text-[#8E8A81]">
+              <p className="text-[12px] text-[#7E90C2]">
                 Mon – Fri 08:30 – 18:00 · Sat 10:00 – 14:00 · Sun Closed
               </p>
             </div>
@@ -95,7 +95,7 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Bottom Copyright & Back to Top */}
-        <div className="pt-8 mt-12 border-t border-[#2A2926] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-[12px] text-[#8E8A81]">
+        <div className="pt-8 mt-12 border-t border-[#162766] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-[12px] text-[#7E90C2]">
           <span>
             © {new Date().getFullYear()} {collegeConfig.institution.name}. All rights reserved.
           </span>

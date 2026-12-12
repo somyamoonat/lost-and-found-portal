@@ -77,10 +77,10 @@ export const CollectionDesk: React.FC = () => {
 
       {/* Architectural 5 : 7 Split */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-        {/* Left 5 Columns: Deep Charcoal Gallery Panel */}
-        <div className="lg:col-span-5 bg-[#141413] text-[#F5F3EE] rounded-[6px] p-6 sm:p-8 flex flex-col justify-between space-y-8">
+        {/* Left 5 Columns: Deep Bosscoder Navy Panel */}
+        <div className="lg:col-span-5 bg-[#08143D] text-[#E2E8F0] rounded-[6px] p-6 sm:p-8 flex flex-col justify-between space-y-8 border border-[#162766]">
           <div className="space-y-4">
-            <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[#A8A49B]">
+            <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[#98A8D4]">
               <MapPin className="w-3.5 h-3.5 text-campus-green" strokeWidth={1.5} />
               <span>{collegeConfig.institution.campus}</span>
             </span>
@@ -89,23 +89,23 @@ export const CollectionDesk: React.FC = () => {
               <h3 className="font-display text-[32px] leading-[0.95] text-white uppercase">
                 {collegeConfig.contact.deskLocation}
               </h3>
-              <p className="text-[14px] text-[#D1CEC7] mt-1">
+              <p className="text-[14px] text-[#CBD5E1] mt-1">
                 {collegeConfig.contact.room}
               </p>
-              <p className="text-[13px] text-[#8E8A81] mt-3 leading-relaxed">
+              <p className="text-[13px] text-[#98A8D4] mt-3 leading-relaxed">
                 {collegeConfig.institution.address}
               </p>
             </div>
           </div>
 
-          <div className="space-y-3 pt-4 border-t border-[#2A2926]">
+          <div className="space-y-3 pt-4 border-t border-[#162766]">
             <div className="flex items-center gap-2.5 text-[13px]">
               <Phone className="w-4 h-4 text-campus-green shrink-0" strokeWidth={1.5} />
               <span className="font-mono font-medium text-white">
                 {collegeConfig.contact.phone}
               </span>
             </div>
-            <div className="flex items-start gap-2.5 text-[13px] text-[#A8A49B]">
+            <div className="flex items-start gap-2.5 text-[13px] text-[#98A8D4]">
               <IdCard className="w-4 h-4 text-campus-green shrink-0 mt-0.5" strokeWidth={1.5} />
               <span className="leading-snug">
                 Bring your BST student ID or government photo ID to collect verified property.
