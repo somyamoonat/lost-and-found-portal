@@ -34,15 +34,7 @@ export const Navbar: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
   const { user, isAuthenticated, signOut } = useAuth();
-
-  useEffect(() => {
-    const onScroll = () => setIsScrolled(window.scrollY > 36);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   // Lock body scroll when mobile menu is open
   useEffect(() => {
@@ -85,12 +77,7 @@ export const Navbar: React.FC = () => {
 
   return (
     <>
-      <header
-        className={cn(
-          "fixed top-0 inset-x-0 z-40 pointer-events-none select-none py-3 transition-colors duration-200",
-          isScrolled && "bg-surface border-b border-line"
-        )}
-      >
+      <header className="fixed top-0 inset-x-0 z-40 pointer-events-none select-none py-3">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-3">
           {/* Left Floating Pill: Official BST Logo + Lost & Found */}
           <Link

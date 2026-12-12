@@ -38,7 +38,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       primary:
         "bg-ink text-surface border-transparent hover:bg-campus-green active:bg-[#0B4499] shadow-subtle",
       secondary:
-        "bg-surface text-ink border-line hover:bg-paper active:bg-[#E2E8F0] shadow-subtle",
+        "bg-surface text-ink border-line hover:bg-paper active:bg-[#EAE7E0] shadow-subtle",
       quiet:
         "bg-transparent text-ink border-transparent hover:bg-green-tint hover:text-campus-green active:bg-[#D7E6FF]",
       destructive:
