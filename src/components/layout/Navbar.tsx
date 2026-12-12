@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { User, LogOut, Search, PlusCircle, ClipboardList, ArrowRight } from "lucide-react";
 import { collegeConfig } from "@/config/college";
 import { Button } from "@/components/ui/Button";
-import { springs, durations, easings } from "@/motion/tokens";
+import { springs, durations, easings, transitions } from "@/motion/tokens";
 import { slideSheetRightVariants, backdropFadeVariants } from "@/motion/variants";
 import { NotificationPopover } from "@/components/ui/NotificationPopover";
 import { useAuth } from "@/auth";
@@ -34,6 +34,7 @@ export const Navbar: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [hoveredHref, setHoveredHref] = useState<string | null>(null);
   const { user, isAuthenticated, signOut } = useAuth();
 
   // Lock body scroll when mobile menu is open
@@ -97,23 +98,35 @@ export const Navbar: React.FC = () => {
             <span className="w-1.5 h-1.5 rounded-full bg-campus-green ml-2 shrink-0" aria-hidden="true" />
           </Link>
 
-          {/* Center Floating Pill: Desktop Navigation Links with Icons */}
+          {/* Center Floating Pill: Desktop Navigation Links with Sliding Hover & Active Pills */}
           <nav
             aria-label="Primary navigation"
+            onMouseLeave={() => setHoveredHref(null)}
             className="pointer-events-auto hidden md:flex items-center gap-1 bg-surface border border-line rounded-full p-1 h-11 shadow-subtle"
           >
             {navLinks.map((link) => {
               const active = isActiveLink(link.href);
+              const hovered = hoveredHref === link.href;
               return (
                 <Link
                   key={link.href}
                   to={link.href}
+                  onMouseEnter={() => setHoveredHref(link.href)}
+                  onFocus={() => setHoveredHref(link.href)}
+                  onBlur={() => setHoveredHref(null)}
                   className={cn(
                     "relative inline-flex items-center gap-1.5 px-3.5 h-full text-[12px] font-mono uppercase tracking-[0.06em] rounded-full transition-colors outline-none",
                     "focus-visible:ring-2 focus-visible:ring-campus-green",
-                    active ? "text-surface font-semibold" : "text-ink-muted hover:text-ink"
+                    active ? "text-surface font-semibold" : hovered ? "text-ink" : "text-ink-muted"
                   )}
                 >
+                  {hovered && !active && (
+                    <motion.div
+                      layoutId="nav-hover-pill"
+                      transition={springs.snappy}
+                      className="absolute inset-0 bg-paper border border-line rounded-full"
+                    />
+                  )}
                   {active && (
                     <motion.div
                       layoutId="nav-active-pill"
@@ -122,7 +135,13 @@ export const Navbar: React.FC = () => {
                     />
                   )}
                   <span className="relative z-10 flex items-center gap-1.5">
-                    {link.icon}
+                    <motion.span
+                      animate={hovered && !active ? { scale: 1.12, y: -0.5 } : { scale: 1, y: 0 }}
+                      transition={springs.snappy}
+                      className="inline-flex"
+                    >
+                      {link.icon}
+                    </motion.span>
                     <span>{link.label}</span>
                   </span>
                 </Link>
@@ -179,14 +198,17 @@ export const Navbar: React.FC = () => {
             )}
 
             {/* Primary Report CTA Pill */}
-            <button
+            <motion.button
               type="button"
               onClick={() => navigate("/report")}
-              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-ink text-surface text-[12px] font-mono uppercase tracking-[0.06em] font-medium hover:bg-campus-green transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-green"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.97 }}
+              transition={transitions.microOut}
+              className="group hidden sm:inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-ink text-surface text-[12px] font-mono uppercase tracking-[0.06em] font-medium hover:bg-campus-green transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-green"
             >
               <span>Report</span>
-              <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
-            </button>
+              <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" strokeWidth={1.5} />
+            </motion.button>
 
             {/* Mobile Menu Morphing Hamburger Button */}
             <button
