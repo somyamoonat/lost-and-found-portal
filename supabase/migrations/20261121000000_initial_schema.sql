@@ -49,13 +49,13 @@ create trigger enforce_profile_role_change
 create or replace function public.handle_new_user()
 returns trigger as $$
 declare
-  allowed_domains text[] := array['bosscoderschool.com', 'bosscoderacademy.com'];
+  allowed_domains text[] := array['svyasa-sas.edu.in', 'bosscoderschool.com', 'bosscoderacademy.com'];
   extracted_domain text;
 begin
   -- Validate institutional email domain
   extracted_domain := lower(split_part(new.email, '@', 2));
   if not (extracted_domain = any(allowed_domains)) then
-    raise exception 'Signups are restricted to official @bosscoderschool.com or @bosscoderacademy.com email addresses.';
+    raise exception 'Signups are restricted to official @svyasa-sas.edu.in, @bosscoderschool.com, or @bosscoderacademy.com email addresses.';
   end if;
 
   -- Create corresponding profile

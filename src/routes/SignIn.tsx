@@ -440,7 +440,7 @@ export const SignIn: React.FC = () => {
                           required
                           type="email"
                           data-testid="signin-email-input"
-                          placeholder={`student@${collegeDomain}`}
+                          placeholder={`usn@${collegeDomain}`}
                           value={email}
                           onChange={(e) => {
                             setEmail(e.target.value);

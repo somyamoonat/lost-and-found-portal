@@ -70,8 +70,8 @@ export const collegeConfig: CollegeConfig = {
     address: "Ground Floor, Tower C, Sattva Global City, Mysore Road, RV Vidyaniketan, Rajarajeshwari Nagar, Bengaluru, Karnataka 560059",
     portalTitle: "Campus lost and found",
     portalSubtitle: "Official lost-and-found registry for Bosscoder School of Technology at Sattva Global City, Bengaluru.",
-    emailDomain: "bosscoderschool.com",
-    acceptedEmailDomains: ["bosscoderschool.com", "bosscoderacademy.com"],
+    emailDomain: "svyasa-sas.edu.in",
+    acceptedEmailDomains: ["svyasa-sas.edu.in", "bosscoderschool.com", "bosscoderacademy.com"],
     studentIdPrefix: "BST-",
   },
   contact: {
