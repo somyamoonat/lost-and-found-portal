@@ -78,7 +78,7 @@ export const SignIn: React.FC = () => {
 
   // "login" (showcase left, form right) vs "register" (form left, showcase right)
   const [mode, setMode] = useState<"login" | "register">("login");
-  const [waveD, setWaveD] = useState<string>(() => buildWavePath(0, 0));
+  const wavePathRef = useRef<SVGPathElement>(null);
   const waveProgress = useMotionValue(0);
 
   // Form fields
@@ -90,15 +90,17 @@ export const SignIn: React.FC = () => {
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Drive the organic wave SVG path at 60fps when mode toggles
+  // Drive the organic wave SVG path via direct DOM ref (0 React re-renders -> silky 60fps)
   useEffect(() => {
     const target = mode === "register" ? 1 : 0;
     const controls = animate(waveProgress, target, {
-      duration: 0.78,
-      ease: [0.65, 0, 0.35, 1],
+      duration: 1.15,
+      ease: [0.42, 0, 0.2, 1],
       onUpdate: (latest) => {
         const bulge = Math.sin(latest * Math.PI);
-        setWaveD(buildWavePath(latest, bulge));
+        if (wavePathRef.current) {
+          wavePathRef.current.setAttribute("d", buildWavePath(latest, bulge));
+        }
       },
     });
     return () => controls.stop();
@@ -252,32 +254,38 @@ export const SignIn: React.FC = () => {
           /* =================================================================
              UNIFIED LIQUID-WAVE SPLIT AUTH CARD (Inspired by Login Form Animation)
              ================================================================= */
-          <div className="relative bg-[#141413] rounded-[16px] border border-line shadow-elevated overflow-hidden min-h-[580px] grid grid-cols-1 md:grid-cols-2">
-            {/* Desktop Organic Liquid-Wave Curtain Overlay */}
+          <div className="relative bg-[#141413] rounded-[16px] border border-line shadow-elevated overflow-hidden min-h-[590px] grid grid-cols-1 md:grid-cols-2">
+            {/* Desktop Organic Liquid-Wave Curtain Overlay (updated via ref for 60fps) */}
             <svg
               aria-hidden="true"
               viewBox="0 0 100 100"
               preserveAspectRatio="none"
               className="hidden md:block pointer-events-none absolute inset-0 w-full h-full z-10"
             >
-              <path d={waveD} fill="#FFFFFF" />
+              <path ref={wavePathRef} d={buildWavePath(0, 0)} fill="#FFFFFF" />
             </svg>
 
-            {/* LIGHT CAMPUS SHOWCASE PANEL (Glides Left <-> Right smoothly) */}
-            <motion.div
-              animate={{ x: 0 }}
+            {/* LIGHT CAMPUS SHOWCASE PANEL */}
+            <div
               className={cn(
-                "relative z-20 flex flex-col justify-between p-7 sm:p-10 bg-surface md:bg-transparent text-ink transition-all",
+                "relative z-20 flex flex-col justify-between p-7 sm:p-10 bg-surface md:bg-transparent text-ink",
                 isLogin ? "md:order-1" : "md:order-2"
               )}
             >
-              <AnimatePresence mode="wait">
+              <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={`showcase-${mode}`}
-                  initial={{ opacity: 0, x: isLogin ? -18 : 18 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: isLogin ? -18 : 18 }}
-                  transition={{ duration: 0.32, ease: easings.out, delay: 0.12 }}
+                  initial={{ opacity: 0, x: isLogin ? -14 : 14 }}
+                  animate={{
+                    opacity: 1,
+                    x: 0,
+                    transition: { duration: 0.45, ease: easings.out, delay: 0.38 },
+                  }}
+                  exit={{
+                    opacity: 0,
+                    x: isLogin ? -10 : 10,
+                    transition: { duration: 0.22, ease: easings.out },
+                  }}
                   className="flex flex-col justify-between h-full space-y-6"
                 >
                   {/* Top BST Badge */}
@@ -323,22 +331,29 @@ export const SignIn: React.FC = () => {
                   </div>
                 </motion.div>
               </AnimatePresence>
-            </motion.div>
+            </div>
 
-            {/* DARK AUTH FORM PANEL (Glides Right <-> Left smoothly) */}
+            {/* DARK AUTH FORM PANEL */}
             <div
               className={cn(
                 "relative z-20 flex flex-col justify-center p-7 sm:p-10 bg-[#141413] md:bg-transparent text-white",
                 isLogin ? "md:order-2" : "md:order-1"
               )}
             >
-              <AnimatePresence mode="wait">
+              <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={`form-${mode}`}
-                  initial={{ opacity: 0, x: isLogin ? 20 : -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: isLogin ? 20 : -20 }}
-                  transition={{ duration: 0.32, ease: easings.out, delay: 0.14 }}
+                  initial={{ opacity: 0, x: isLogin ? 14 : -14 }}
+                  animate={{
+                    opacity: 1,
+                    x: 0,
+                    transition: { duration: 0.45, ease: easings.out, delay: 0.38 },
+                  }}
+                  exit={{
+                    opacity: 0,
+                    x: isLogin ? 10 : -10,
+                    transition: { duration: 0.22, ease: easings.out },
+                  }}
                   className="space-y-6"
                 >
                   <div className="space-y-1">
