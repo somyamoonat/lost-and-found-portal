@@ -405,7 +405,7 @@ export const SignIn: React.FC = () => {
                               setName(e.target.value);
                               if (errors.name) setErrors((p) => ({ ...p, name: undefined }));
                             }}
-                            className="w-full h-full text-[13px] text-white placeholder:text-[#78746C] bg-transparent outline-none focus-visible:outline-none"
+                            className="auth-dark-input w-full h-full text-[13px] text-white placeholder:text-[#78746C] bg-transparent outline-none focus-visible:outline-none"
                           />
                         </div>
                         {errors.name && (
@@ -446,7 +446,7 @@ export const SignIn: React.FC = () => {
                             setEmail(e.target.value);
                             if (errors.email) setErrors((p) => ({ ...p, email: undefined }));
                           }}
-                          className="w-full h-full text-[13px] text-white placeholder:text-[#78746C] bg-transparent outline-none focus-visible:outline-none"
+                          className="auth-dark-input w-full h-full text-[13px] text-white placeholder:text-[#78746C] bg-transparent outline-none focus-visible:outline-none"
                         />
                       </div>
 
@@ -509,7 +509,7 @@ export const SignIn: React.FC = () => {
                             setPassword(e.target.value);
                             if (errors.password) setErrors((p) => ({ ...p, password: undefined }));
                           }}
-                          className="w-full h-full text-[13px] text-white placeholder:text-[#78746C] bg-transparent outline-none focus-visible:outline-none"
+                          className="auth-dark-input w-full h-full text-[13px] text-white placeholder:text-[#78746C] bg-transparent outline-none focus-visible:outline-none"
                         />
                         <button
                           type="button"

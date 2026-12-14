@@ -111,3 +111,13 @@ p {
     outline-offset: 2px;
   }
 }
+
+/* Prevent Chrome autofill from painting a bright blue/white rectangle inside dark auth pills */
+.auth-dark-input:-webkit-autofill,
+.auth-dark-input:-webkit-autofill:hover,
+.auth-dark-input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #1C1C1A inset;
+  -webkit-text-fill-color: #FFFFFF;
+  caret-color: #FFFFFF;
+  transition: background-color 5000s ease-in-out 0s;
+}
