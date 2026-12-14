@@ -184,6 +184,7 @@ export const auth = {
       password,
       options: {
         data: { name: name.trim() },
+        emailRedirectTo: `${window.location.origin}/sign-in`,
       },
     });
 
