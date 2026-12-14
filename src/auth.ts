@@ -158,6 +158,46 @@ export const auth = {
     return { success: true, user: mapAuthUser(data.user) };
   },
 
+  async signUp(
+    name: string,
+    email: string,
+    password: string
+  ): Promise<{ success: boolean; user?: User; needsConfirmation?: boolean; error?: string }> {
+    if (!supabase || isMockMode) {
+      return {
+        success: false,
+        error: "Registration is not configured. Add valid Supabase credentials and set VITE_USE_MOCK=false.",
+      };
+    }
+
+    const trimmedEmail = email.trim().toLowerCase();
+    const acceptedDomains = getAcceptedCollegeDomains();
+    if (!acceptedDomains.some((d) => trimmedEmail.endsWith(`@${d}`))) {
+      return {
+        success: false,
+        error: `Please use your institutional email ending with @${acceptedDomains.join(" or @")}.`,
+      };
+    }
+
+    const { data, error } = await supabase.auth.signUp({
+      email: trimmedEmail,
+      password,
+      options: {
+        data: { name: name.trim() },
+      },
+    });
+
+    if (error) return { success: false, error: error.message };
+    if (!data.user) return { success: false, error: "Supabase did not create an account." };
+
+    if (data.session) {
+      applySessionUser(data.user);
+      return { success: true, user: mapAuthUser(data.user) };
+    }
+
+    return { success: true, needsConfirmation: true };
+  },
+
   async signOut(): Promise<void> {
     if (!supabase || isMockMode) {
       applySessionUser(null);
