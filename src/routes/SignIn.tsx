@@ -73,7 +73,6 @@ export const SignIn: React.FC = () => {
 
   const redirectPath = searchParams.get("redirect") || "/my-reports";
   const collegeDomain = getCollegeDomain();
-  const authConfigured = auth.isConfigured();
   const acceptedDomains = getAcceptedCollegeDomains();
 
   // "login" (showcase left, form right) vs "register" (form left, showcase right)
@@ -364,18 +363,6 @@ export const SignIn: React.FC = () => {
                       {isLogin ? "Login" : "Register"}
                     </h1>
                   </div>
-
-                  {!authConfigured && (
-                    <div
-                      role="status"
-                      className="bg-[#1E1E1C] border border-[#33322E] rounded-[6px] px-3.5 py-2.5 text-[12px] text-[#C8C4BC] leading-relaxed"
-                    >
-                      Supabase env vars are not configured on this host yet. Set{" "}
-                      <code className="font-mono text-white">VITE_SUPABASE_URL</code>,{" "}
-                      <code className="font-mono text-white">VITE_SUPABASE_ANON_KEY</code>, and{" "}
-                      <code className="font-mono text-white">VITE_USE_MOCK=false</code>.
-                    </div>
-                  )}
 
                   {infoMessage && (
                     <div
