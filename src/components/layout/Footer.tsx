@@ -6,7 +6,7 @@ import { collegeConfig } from "@/config/college";
 /**
  * Architectural gallery footer inspired by Ateliers:
  * Deep charcoal canvas (#141413) with crisp hairline dividers, structured directory,
- * Tower C campus address, operating hours, and Back to top control.
+ * P3 Building campus address, operating hours, and Back to top control.
  */
 export const Footer: React.FC = () => {
   const scrollToTop = () => {

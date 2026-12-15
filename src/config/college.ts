@@ -67,7 +67,7 @@ export const collegeConfig: CollegeConfig = {
     shortName: "BST",
     division: "Student Services & Campus Operations",
     campus: "Sattva Global City, Bengaluru",
-    address: "Ground Floor, Tower C, Sattva Global City, Mysore Road, RV Vidyaniketan, Rajarajeshwari Nagar, Bengaluru, Karnataka 560059",
+    address: "P3 Building, Sattva Global City, Mysore Road, RV Vidyaniketan, Rajarajeshwari Nagar, Bengaluru, Karnataka 560059",
     portalTitle: "Campus lost and found",
     portalSubtitle: "Official lost-and-found registry for Bosscoder School of Technology at Sattva Global City, Bengaluru.",
     emailDomain: "svyasa-sas.edu.in",
@@ -75,7 +75,7 @@ export const collegeConfig: CollegeConfig = {
     studentIdPrefix: "BST-",
   },
   contact: {
-    deskLocation: "Tower C, Sattva Global City",
+    deskLocation: "P3 Building, Sattva Global City, Bengaluru",
     room: "Ground Floor, Student Services Desk",
     phone: "+91 70424 50115",
     email: "admissions@bosscoderschool.com",
@@ -101,7 +101,7 @@ export const collegeConfig: CollegeConfig = {
     claimVerificationRequirements: [
       "Physical photo identification (BST student ID, Aadhaar, driving licence, or passport)",
       "Detailed corroborating item details (lock screen description, serial number, distinctive markings)",
-      "Sign-off signature on physical release log at Tower C Student Services Desk",
+      "Sign-off signature on physical release log at P3 Building Student Services Desk",
     ],
     unclaimedHandlingNotice:
       "All registered articles are preserved under vault supervision for 90 days. Items unclaimed past the statutory retention timeline are transferred for charitable donation or campus salvage according to institutional governance.",
@@ -109,9 +109,9 @@ export const collegeConfig: CollegeConfig = {
   buildings: [
     {
       id: "bldg-tower-c",
-      name: "Tower C — Academic & Smart Classrooms",
-      code: "TWC",
-      zone: "Tower C",
+      name: "P3 Building — Academic & Smart Classrooms",
+      code: "P3",
+      zone: "P3 Building",
       description: "Ground floor Student Services intake desk, smart classrooms, and lecture spaces.",
     },
     {
@@ -147,7 +147,7 @@ export const collegeConfig: CollegeConfig = {
       name: "Sattva Global City Grounds & Entry",
       code: "SGC",
       zone: "Tech Park",
-      description: "Tech park walkways, shuttle bay, and Tower C main entrance.",
+      description: "Tech park walkways, shuttle bay, and P3 Building main entrance.",
     },
   ],
   categories: [

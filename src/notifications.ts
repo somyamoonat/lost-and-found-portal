@@ -15,7 +15,7 @@ const initialNotifications: NotificationItem[] = [
   {
     id: "notif-1",
     title: "Item match detected: Casio fx-991EX calculator",
-    description: "A surrendered article at Tower C matches your filed lost report.",
+    description: "A surrendered article at P3 Building matches your filed lost report.",
     timestamp: "12m ago",
     read: false,
     refCode: "LF-2041",
@@ -23,7 +23,7 @@ const initialNotifications: NotificationItem[] = [
   {
     id: "notif-2",
     title: "Claim verification underway: Apple MacBook Pro",
-    description: "Student Services is reviewing submitted custody proof at Tower C.",
+    description: "Student Services is reviewing submitted custody proof at P3 Building.",
     timestamp: "2h ago",
     read: false,
     refCode: "LF-2040",
@@ -31,7 +31,7 @@ const initialNotifications: NotificationItem[] = [
   {
     id: "notif-3",
     title: "Custody pass issued: Brown leather wallet",
-    description: "Ownership confirmed. Present pass at Tower C Student Services Desk.",
+    description: "Ownership confirmed. Present pass at P3 Building Student Services Desk.",
     timestamp: "Yesterday",
     read: false,
     refCode: "LF-2038",
@@ -39,7 +39,7 @@ const initialNotifications: NotificationItem[] = [
   {
     id: "notif-4",
     title: "Desk operating schedule notice",
-    description: "Tower C intake desk closes at 17:00 this Friday.",
+    description: "P3 Building intake desk closes at 17:00 this Friday.",
     timestamp: "2 days ago",
     read: true,
   },

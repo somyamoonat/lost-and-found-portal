@@ -49,7 +49,7 @@ export function mapDbItemToClient(row: any): Item {
     photo: photoUrl || null,
     description: row.description,
     timeAgo,
-    currentlyHeldAt: row.held_at || "Tower C, Ground Floor Student Services Desk",
+    currentlyHeldAt: row.held_at || "P3 Building, Ground Floor Student Services Desk",
     finderNotes: row.private_detail || undefined,
     thumbnails: [
       { id: "front", label: "Intake perspective", angle: "Primary angle" },
@@ -333,7 +333,7 @@ export const supabaseApi = {
         status: "open",
         photo_path: uploadedPhotoPath,
         private_detail: data.verificationDetail || null,
-        held_at: data.type === "found" ? "Tower C, Ground Floor Student Services Desk" : "With claimant / unverified",
+        held_at: data.type === "found" ? "P3 Building, Ground Floor Student Services Desk" : "With claimant / unverified",
       })
       .select()
       .single();

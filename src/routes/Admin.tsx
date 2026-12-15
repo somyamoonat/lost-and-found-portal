@@ -63,7 +63,7 @@ const initialClaims: AdminClaim[] = [
     refCode: "LF-2041",
     itemTitle: "Apple 14-inch MacBook Pro (Space Grey)",
     category: "electronics",
-    building: "Tower C — Academic & Smart Classrooms",
+    building: "P3 Building — Academic & Smart Classrooms",
     claimantName: "Julian Vance",
     claimantEmail: "j.vance@bosscoderschool.com",
     claimantId: "BST-31213",
@@ -71,7 +71,7 @@ const initialClaims: AdminClaim[] = [
     status: "awaiting_review",
     finderRecorded: {
       privateDetails: "Small circular sticker of a mountain range on the bottom casing near the left hinge. Minor scratch on the Apple logo.",
-      surrenderedBy: "Evening campus coordinator (Tower C intake)",
+      surrenderedBy: "Evening campus coordinator (P3 Building intake)",
       heldAt: "Vault Cabinet B, Shelf 3",
       occurredDate: "21 Nov 2026, 09:15",
     },

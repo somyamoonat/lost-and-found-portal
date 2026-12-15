@@ -99,7 +99,7 @@ create table if not exists public.items (
   photo_path text,
   private_detail text, -- Confidential detail from finder or reporter
   reporter_id uuid references public.profiles(id) on delete set null,
-  held_at text default 'Tower C, Ground Floor Student Services Desk',
+  held_at text default 'P3 Building, Ground Floor Student Services Desk',
   created_at timestamptz not null default now()
 );
 

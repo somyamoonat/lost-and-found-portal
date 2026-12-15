@@ -119,7 +119,7 @@ export const Home: React.FC = () => {
       type: "found",
       title: "Stainless travel tumbler (matte black)",
       category: "bottles-mugs",
-      location: collegeConfig.buildings[0]?.name || "Tower C — Academic & Smart Classrooms",
+      location: collegeConfig.buildings[0]?.name || "P3 Building — Academic & Smart Classrooms",
       buildingCode: collegeConfig.buildings[0]?.code || "TWC",
       occurredAt: new Date().toISOString(),
       status: "open",
@@ -202,7 +202,7 @@ export const Home: React.FC = () => {
                   }}
                   className="text-[16px] sm:text-[19px] text-ink-muted max-w-[48ch] mx-auto pt-3 leading-relaxed"
                 >
-                  Check within seconds if your lost item has been handed in at Tower C Student Services.
+                  Check within seconds if your lost item has been handed in at P3 Building Student Services.
                 </motion.p>
               </div>
             </div>

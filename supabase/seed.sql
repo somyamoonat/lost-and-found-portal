@@ -24,14 +24,14 @@ insert into public.items (
   'LF-2041',
   'found',
   'Casio fx-991EX scientific calculator',
-  'Found on study table in Tower C smart classroom wing. Has white slide cover with formula sticker.',
+  'Found on study table in P3 Building smart classroom wing. Has white slide cover with formula sticker.',
   'electronics',
-  'Tower C — Academic & Smart Classrooms',
+  'P3 Building — Academic & Smart Classrooms',
   '2026-11-21 09:15:00+00',
   'open',
   null,
   'Student initials J.V. etched in lower right corner of slide cover.',
-  'Tower C, Ground Floor Student Services Desk'
+  'P3 Building, Ground Floor Student Services Desk'
 ),
 (
   'LF-2040',
@@ -78,12 +78,12 @@ insert into public.items (
   'TI-84 Plus CE graphing calculator',
   'Black casing with colour screen. Charging cable wrapped around unit with blue rubber band.',
   'electronics',
-  'Tower C — Academic & Smart Classrooms',
+  'P3 Building — Academic & Smart Classrooms',
   '2026-11-19 15:00:00+00',
   'verified',
   null,
   'Surname S. Jenkins engraved with electric pencil on inside of slide cover.',
-  'Tower C Pickup Shelf 4'
+  'P3 Building Pickup Shelf 4'
 ),
 (
   'LF-1983',

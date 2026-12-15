@@ -60,7 +60,7 @@ export const ItemDetail: React.FC = () => {
   const [claimDescription, setClaimDescription] = useState("");
   const [identifyingDetail, setIdentifyingDetail] = useState("");
   const [lostDate, setLostDate] = useState("2026-11-21T08:30");
-  const [lostLocation, setLostLocation] = useState(collegeConfig.buildings[0]?.name || "Tower C — Academic & Smart Classrooms");
+  const [lostLocation, setLostLocation] = useState(collegeConfig.buildings[0]?.name || "P3 Building — Academic & Smart Classrooms");
   const [proofFileName, setProofFileName] = useState<string | null>(null);
   const [claimantName, setClaimantName] = useState("");
   const [claimantEmail, setClaimantEmail] = useState("");

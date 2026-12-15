@@ -110,7 +110,7 @@ export const mockApi = {
 
     const enriched: Item = {
       ...found,
-      currentlyHeldAt: found.currentlyHeldAt || "Tower C, Ground Floor Student Services Desk",
+      currentlyHeldAt: found.currentlyHeldAt || "P3 Building, Ground Floor Student Services Desk",
       thumbnails: found.thumbnails || [
         { id: "front", label: "Intake perspective", angle: "Primary angle" },
         { id: "details", label: "Markings & condition", angle: "Condition details" },
@@ -231,7 +231,7 @@ export const mockApi = {
       status: "open",
       description: data.description,
       photo: data.photoUrl || null,
-      currentlyHeldAt: data.type === "found" ? "Tower C Student Services Desk" : "With claimant / unverified",
+      currentlyHeldAt: data.type === "found" ? "P3 Building Student Services Desk" : "With claimant / unverified",
       history: [
         {
           id: `h-rep-${Date.now()}`,

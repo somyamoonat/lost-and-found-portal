@@ -536,7 +536,7 @@ export const SignIn: React.FC = () => {
                       className="h-6 w-auto object-contain"
                     />
                     <span className="font-mono text-[10px] uppercase tracking-wider text-ink-muted bg-paper px-2.5 py-1 rounded-full border border-line">
-                      Tower C · Desk
+                      P3 Building · Desk
                     </span>
                   </div>
 
@@ -556,7 +556,7 @@ export const SignIn: React.FC = () => {
                       </h2>
                       <p className="text-[13px] text-ink-muted leading-relaxed">
                         {isLogin
-                          ? "Track your lost property reports, submit ownership verification, and collect verified items at Tower C."
+                          ? "Track your lost property reports, submit ownership verification, and collect verified items at P3 Building."
                           : "Create your verified student or staff account using your official Bosscoder email address."}
                       </p>
                     </div>
@@ -566,7 +566,7 @@ export const SignIn: React.FC = () => {
                   <div className="pt-4 border-t border-line flex items-center gap-2 text-[12px] text-ink-muted">
                     <MapPin className="w-3.5 h-3.5 text-campus-green shrink-0" strokeWidth={1.5} />
                     <span className="truncate">
-                      {collegeConfig.contact.deskLocation} · {collegeConfig.institution.campus}
+                      {collegeConfig.contact.deskLocation}
                     </span>
                   </div>
                 </motion.div>

@@ -14,7 +14,7 @@ const phases: ProtocolPhase[] = [
     num: "NO. 01",
     title: "Physical intake",
     summary:
-      "Surrendered items are logged within two hours, photographed internally, and stored at Tower C Student Services.",
+      "Surrendered items are logged within two hours, photographed internally, and stored at P3 Building Student Services.",
     rule: "Private marks withheld",
   },
   {
@@ -35,7 +35,7 @@ const phases: ProtocolPhase[] = [
     num: "NO. 04",
     title: "Desk release",
     summary:
-      "Verified articles are released in person at Tower C Ground Floor with your BST student or government ID.",
+      "Verified articles are released in person at P3 Building Ground Floor with your BST student or government ID.",
     rule: "90-day archive",
   },
 ];
@@ -62,7 +62,7 @@ export const HowItWorks: React.FC = () => {
           </h2>
         </div>
         <span className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-          Tower C · Standard Operating Procedure
+          P3 Building · Standard Operating Procedure
         </span>
       </div>
 
