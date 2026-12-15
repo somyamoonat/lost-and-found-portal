@@ -704,32 +704,58 @@ export const Browse: React.FC = () => {
 
             <div className="space-y-2">
               <h3 className="text-[18px] font-semibold text-ink">
-                No items match these filters.
+                {hasActiveFilters
+                  ? "No items match these filters."
+                  : "No items reported yet."}
               </h3>
               <p className="text-[14px] text-ink-muted leading-relaxed">
-                Check for spelling variations, remove active category filters, or broaden the date range.
+                {hasActiveFilters
+                  ? "Check for spelling variations, remove active category filters, or broaden the date range."
+                  : "Nothing has been logged as lost or found right now. If you lost or found something on campus, report it here."}
               </p>
             </div>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-              <Button
-                variant="secondary"
-                size="md"
-                onClick={() => updateParams({ date: "any" })}
-                leftIcon={<RotateCcw className="w-4 h-4" strokeWidth={1.5} />}
-              >
-                Widen the date range
-              </Button>
-              <Button
-                data-testid="empty-report-btn"
-                variant="primary"
-                size="md"
-                onClick={() =>
-                  navigate(`/report?title=${encodeURIComponent(searchQuery)}`)
-                }
-              >
-                Report this item as lost
-              </Button>
+              {hasActiveFilters ? (
+                <>
+                  <Button
+                    variant="secondary"
+                    size="md"
+                    onClick={() => updateParams({ date: "any" })}
+                    leftIcon={<RotateCcw className="w-4 h-4" strokeWidth={1.5} />}
+                  >
+                    Widen the date range
+                  </Button>
+                  <Button
+                    data-testid="empty-report-btn"
+                    variant="primary"
+                    size="md"
+                    onClick={() =>
+                      navigate(`/report?title=${encodeURIComponent(searchQuery)}`)
+                    }
+                  >
+                    Report this item as lost
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button
+                    variant="secondary"
+                    size="md"
+                    onClick={() => navigate("/report?type=found")}
+                  >
+                    Report a found item
+                  </Button>
+                  <Button
+                    data-testid="empty-report-btn"
+                    variant="primary"
+                    size="md"
+                    onClick={() => navigate("/report?type=lost")}
+                  >
+                    Report a lost item
+                  </Button>
+                </>
+              )}
             </div>
           </motion.div>
         ) : (
