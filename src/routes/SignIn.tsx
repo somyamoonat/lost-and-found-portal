@@ -88,6 +88,20 @@ export const SignIn: React.FC = () => {
   const [errors, setErrors] = useState<{ name?: string; email?: string; password?: string }>({});
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
+
+  // Surface OAuth redirect errors (for example, non-campus Google accounts rejected by DB trigger)
+  useEffect(() => {
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const oauthError =
+      searchParams.get("error_description") ||
+      hashParams.get("error_description") ||
+      searchParams.get("error") ||
+      hashParams.get("error");
+    if (oauthError) {
+      setErrors((prev) => ({ ...prev, email: oauthError }));
+    }
+  }, [searchParams]);
 
   // Drive the organic wave SVG path via direct DOM ref (0 React re-renders -> silky 60fps)
   useEffect(() => {
@@ -141,6 +155,25 @@ export const SignIn: React.FC = () => {
     const localPart = trimmed.includes("@") ? trimmed.split("@")[0] : trimmed;
     setEmail(`${localPart || "student"}@${domain}`);
     if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
+  };
+
+  const handleGoogleSignIn = async () => {
+    setErrors({});
+    setInfoMessage(null);
+    setIsGoogleSubmitting(true);
+    try {
+      const res = await auth.signInWithGoogle(redirectPath);
+      if (!res.success) {
+        setErrors((prev) => ({ ...prev, email: res.error || "Google sign-in failed." }));
+      }
+    } catch (error) {
+      setErrors((prev) => ({
+        ...prev,
+        email: error instanceof Error ? error.message : "Could not start Google sign-in.",
+      }));
+    } finally {
+      setIsGoogleSubmitting(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -372,6 +405,47 @@ export const SignIn: React.FC = () => {
                       {infoMessage}
                     </div>
                   )}
+
+                  {/* Primary Google Campus Sign-In */}
+                  <div className="space-y-3">
+                    <button
+                      type="button"
+                      onClick={handleGoogleSignIn}
+                      disabled={isGoogleSubmitting || isSubmitting}
+                      data-testid="google-signin-btn"
+                      className="w-full h-11 rounded-full bg-white text-[#141413] text-[13px] font-semibold hover:bg-[#EAE7DF] transition-colors cursor-pointer inline-flex items-center justify-center gap-2.5 disabled:opacity-50"
+                    >
+                      <svg aria-hidden="true" viewBox="0 0 24 24" className="w-4 h-4 shrink-0">
+                        <path
+                          fill="#4285F4"
+                          d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+                        />
+                        <path
+                          fill="#34A853"
+                          d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+                        />
+                        <path
+                          fill="#FBBC05"
+                          d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+                        />
+                        <path
+                          fill="#EA4335"
+                          d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+                        />
+                      </svg>
+                      <span>
+                        {isGoogleSubmitting ? "Redirecting to Google..." : "Continue with Google"}
+                      </span>
+                    </button>
+
+                    <div className="flex items-center gap-3">
+                      <span className="h-px flex-1 bg-[#2F2E2A]" />
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-[#78746C]">
+                        or with email
+                      </span>
+                      <span className="h-px flex-1 bg-[#2F2E2A]" />
+                    </div>
+                  </div>
 
                   <form onSubmit={handleSubmit} data-testid="signin-form" className="space-y-4">
                     {/* Name (Register only) */}

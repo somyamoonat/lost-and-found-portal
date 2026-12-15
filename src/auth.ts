@@ -37,7 +37,7 @@ const fallbackName = (email: string) => {
 
 const mapAuthUser = (authUser: SupabaseUser): User => {
   const email = authUser.email || "";
-  const metadataName = authUser.user_metadata?.name;
+  const metadataName = authUser.user_metadata?.full_name || authUser.user_metadata?.name;
   return {
     id: authUser.id,
     email,
@@ -199,6 +199,29 @@ export const auth = {
     return { success: true, needsConfirmation: true };
   },
 
+  async signInWithGoogle(redirectPath = "/my-reports"): Promise<{ success: boolean; error?: string }> {
+    if (!supabase || isMockMode) {
+      return {
+        success: false,
+        error: "Google sign-in is not configured. Add valid Supabase credentials and set VITE_USE_MOCK=false.",
+      };
+    }
+
+    const safeRedirect = redirectPath.startsWith("/") ? redirectPath : "/my-reports";
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}${safeRedirect}`,
+        queryParams: {
+          prompt: "select_account",
+        },
+      },
+    });
+
+    if (error) return { success: false, error: error.message };
+    return { success: true };
+  },
+
   async signOut(): Promise<void> {
     if (!supabase || isMockMode) {
       applySessionUser(null);
@@ -229,6 +252,7 @@ export function useAuth() {
     isAuthenticated: !!authState.user,
     isLoading: authState.loading,
     signIn: auth.signIn,
+    signInWithGoogle: auth.signInWithGoogle,
     signOut: auth.signOut,
   };
 }
