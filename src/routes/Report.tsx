@@ -922,7 +922,7 @@ export const Report: React.FC = () => {
                         >
                           {collegeConfig.buildings.map((b) => (
                             <option key={b.id} value={b.id}>
-                              {b.name} ({b.zone} Campus · Code {b.code})
+                              {b.name}
                             </option>
                           ))}
                         </select>

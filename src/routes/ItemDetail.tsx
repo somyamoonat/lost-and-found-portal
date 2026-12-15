@@ -835,7 +835,7 @@ export const ItemDetail: React.FC = () => {
                           >
                             {collegeConfig.buildings.map((b) => (
                               <option key={b.id} value={b.name}>
-                                {b.name} ({b.code})
+                                {b.name}
                               </option>
                             ))}
                           </select>
