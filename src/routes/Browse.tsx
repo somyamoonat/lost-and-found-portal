@@ -256,17 +256,16 @@ export const Browse: React.FC = () => {
   return (
     <div className="pb-24 space-y-6">
       {/* =========================================================================
-          STICKY TOOLBAR (directly below the navbar at top-[60px])
-          Solid surface background, 1px line border, strictly NO blur, NO shadow.
+          STICKY FLOATING PILL TOOLBAR (matching the top navbar capsule aesthetic)
           ========================================================================= */}
-      <div className="sticky top-[68px] z-30 bg-surface border-b border-line">
+      <div className="sticky top-[68px] z-30 bg-paper/95 border-b border-line/70">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 space-y-3">
           {/* Main Controls Row */}
-          <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-            {/* Search Input */}
+          <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5">
+            {/* Search Input Pill */}
             <div className="relative flex-1 max-w-md">
-              <div className="h-10 px-3 bg-paper rounded-[4px] border border-line flex items-center transition-colors focus-within:border-ink focus-within:bg-surface">
-                <Search className="w-4 h-4 text-ink-muted shrink-0 mr-2" strokeWidth={1.5} />
+              <div className="h-10 px-4 bg-surface rounded-full border border-line/80 shadow-[0_4px_20px_-4px_rgba(26,26,25,0.06)] flex items-center transition-colors focus-within:border-[#1371FF]">
+                <Search className="w-4 h-4 text-ink-muted shrink-0 mr-2.5" strokeWidth={1.5} />
                 <input
                   type="text"
                   value={localSearch}
@@ -277,7 +276,7 @@ export const Browse: React.FC = () => {
                     }
                   }}
                   placeholder="Search keywords, items, or LF code..."
-                  className="w-full text-[14px] text-ink placeholder:text-ink-muted/70 bg-transparent outline-none focus-visible:outline-none"
+                  className="w-full text-[13px] text-ink placeholder:text-ink-muted/70 bg-transparent outline-none focus-visible:outline-none"
                 />
                 {localSearch && (
                   <button
@@ -287,7 +286,7 @@ export const Browse: React.FC = () => {
                       updateParams({ q: null });
                     }}
                     aria-label="Clear search text"
-                    className="p-1 text-ink-muted hover:text-ink rounded-[4px] cursor-pointer"
+                    className="p-1 text-ink-muted hover:text-ink rounded-full cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" strokeWidth={1.5} />
                   </button>
@@ -295,10 +294,10 @@ export const Browse: React.FC = () => {
               </div>
             </div>
 
-            {/* Desktop Filter Row: Status Segmented Control + Location + Date + Sort + View */}
+            {/* Desktop Filter Row: Status Segmented Pill + Location + Date + Sort + View */}
             <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
-              {/* Status Segmented Control (All / Lost / Found) with sliding pill via layoutId */}
-              <div className="h-10 p-1 bg-paper border border-line rounded-[4px] flex items-center shrink-0 select-none">
+              {/* Status Segmented Control (All / Lost / Found) with dark sliding pill */}
+              <div className="h-10 p-1 bg-surface border border-line/80 rounded-full shadow-[0_4px_20px_-4px_rgba(26,26,25,0.06)] flex items-center shrink-0 select-none">
                 {(["all", "lost", "found"] as StatusFilter[]).map((st) => {
                   const isActive = statusFilter === st;
                   const label = st === "all" ? "All" : st === "lost" ? "Lost" : "Found";
@@ -308,15 +307,15 @@ export const Browse: React.FC = () => {
                       type="button"
                       onClick={() => updateParams({ status: st === "all" ? null : st })}
                       className={cn(
-                        "relative px-3 py-1 text-[13px] font-medium rounded-[4px] transition-colors outline-none cursor-pointer",
-                        isActive ? "text-campus-green font-semibold" : "text-ink-muted hover:text-ink"
+                        "relative px-3.5 py-1 text-[12px] font-medium rounded-full transition-colors outline-none cursor-pointer",
+                        isActive ? "text-white font-semibold" : "text-ink-muted hover:text-ink"
                       )}
                     >
                       {isActive && (
                         <motion.div
                           layoutId="status-segmented-pill"
                           transition={springs.snappy}
-                          className="absolute inset-0 bg-surface border border-line rounded-[4px] shadow-subtle"
+                          className="absolute inset-0 bg-[#141413] rounded-full shadow-subtle"
                         />
                       )}
                       <span className="relative z-10">{label}</span>
@@ -325,28 +324,30 @@ export const Browse: React.FC = () => {
                 })}
               </div>
 
-              {/* Campus Building Select (Desktop) */}
-              <div className="hidden lg:block shrink-0 w-[220px]">
+              {/* Campus Location Select (Desktop) */}
+              <div className="hidden lg:block shrink-0 w-[170px]">
                 <Select
                   ariaLabel="Filter by location"
                   value={buildingFilter}
                   onValueChange={(val) => updateParams({ building: val })}
+                  triggerClassName="rounded-full bg-surface border-line/80 shadow-[0_4px_20px_-4px_rgba(26,26,25,0.06)] px-4 hover:border-ink/30"
                   options={[
-                    { value: "all", label: "All buildings" },
+                    { value: "all", label: "All locations" },
                     ...collegeConfig.buildings.map((b) => ({
                       value: b.id,
-                      label: `${b.name} (${b.code})`,
+                      label: b.name,
                     })),
                   ]}
                 />
               </div>
 
               {/* Date Filter (Desktop) */}
-              <div className="hidden lg:block shrink-0 w-[140px]">
+              <div className="hidden lg:block shrink-0 w-[138px]">
                 <Select
                   ariaLabel="Filter by date range"
                   value={dateFilter}
                   onValueChange={(val) => updateParams({ date: val })}
+                  triggerClassName="rounded-full bg-surface border-line/80 shadow-[0_4px_20px_-4px_rgba(26,26,25,0.06)] px-4 hover:border-ink/30"
                   options={[
                     { value: "any", label: "Any time" },
                     { value: "today", label: "Today" },
@@ -357,11 +358,12 @@ export const Browse: React.FC = () => {
               </div>
 
               {/* Sort Filter (Desktop) */}
-              <div className="hidden lg:block shrink-0 w-[140px]">
+              <div className="hidden lg:block shrink-0 w-[142px]">
                 <Select
                   ariaLabel="Sort property"
                   value={sortFilter}
                   onValueChange={(val) => updateParams({ sort: val })}
+                  triggerClassName="rounded-full bg-surface border-line/80 shadow-[0_4px_20px_-4px_rgba(26,26,25,0.06)] px-4 hover:border-ink/30"
                   options={[
                     { value: "newest", label: "Newest first" },
                     { value: "oldest", label: "Oldest first" },
@@ -373,34 +375,34 @@ export const Browse: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setMobileFilterOpen(true)}
-                className="lg:hidden h-10 px-3 text-[13px] font-medium bg-paper border border-line rounded-[4px] text-ink hover:bg-surface flex items-center gap-1.5 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-green"
+                className="lg:hidden h-10 px-4 text-[13px] font-medium bg-surface border border-line/80 rounded-full shadow-[0_4px_20px_-4px_rgba(26,26,25,0.06)] text-ink hover:border-ink/30 flex items-center gap-1.5 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-green"
               >
                 <SlidersHorizontal className="w-3.5 h-3.5 text-campus-green" strokeWidth={1.5} />
                 <span>Filters</span>
                 {activeFilterCount > 0 && (
-                  <span className="w-5 h-5 rounded-full bg-green-tint text-campus-green text-[11px] font-bold flex items-center justify-center border border-[#B8D4FF]">
+                  <span className="w-5 h-5 rounded-full bg-[#141413] text-white text-[11px] font-bold flex items-center justify-center">
                     {activeFilterCount}
                   </span>
                 )}
               </button>
 
-              {/* View Toggle (Grid vs List) with sliding pill indicator via layoutId */}
-              <div className="h-10 p-1 bg-paper border border-line rounded-[4px] flex items-center shrink-0 select-none ml-auto">
+              {/* View Toggle (Grid vs List) with dark sliding pill indicator */}
+              <div className="h-10 p-1 bg-surface border border-line/80 rounded-full shadow-[0_4px_20px_-4px_rgba(26,26,25,0.06)] flex items-center shrink-0 select-none ml-auto">
                 <button
                   type="button"
                   onClick={() => updateParams({ view: "grid" })}
                   aria-label="Grid view"
                   aria-pressed={viewMode === "grid"}
                   className={cn(
-                    "relative p-1.5 rounded-[4px] transition-colors outline-none cursor-pointer",
-                    viewMode === "grid" ? "text-campus-green" : "text-ink-muted hover:text-ink"
+                    "relative p-1.5 rounded-full transition-colors outline-none cursor-pointer",
+                    viewMode === "grid" ? "text-white" : "text-ink-muted hover:text-ink"
                   )}
                 >
                   {viewMode === "grid" && (
                     <motion.div
                       layoutId="view-toggle-indicator"
                       transition={springs.snappy}
-                      className="absolute inset-0 bg-surface border border-line rounded-[4px] shadow-subtle"
+                      className="absolute inset-0 bg-[#141413] rounded-full shadow-subtle"
                     />
                   )}
                   <LayoutGrid className="w-4 h-4 relative z-10" strokeWidth={1.5} />
@@ -412,15 +414,15 @@ export const Browse: React.FC = () => {
                   aria-label="List view"
                   aria-pressed={viewMode === "list"}
                   className={cn(
-                    "relative p-1.5 rounded-[4px] transition-colors outline-none cursor-pointer",
-                    viewMode === "list" ? "text-campus-green" : "text-ink-muted hover:text-ink"
+                    "relative p-1.5 rounded-full transition-colors outline-none cursor-pointer",
+                    viewMode === "list" ? "text-white" : "text-ink-muted hover:text-ink"
                   )}
                 >
                   {viewMode === "list" && (
                     <motion.div
                       layoutId="view-toggle-indicator"
                       transition={springs.snappy}
-                      className="absolute inset-0 bg-surface border border-line rounded-[4px] shadow-subtle"
+                      className="absolute inset-0 bg-[#141413] rounded-full shadow-subtle"
                     />
                   )}
                   <List className="w-4 h-4 relative z-10" strokeWidth={1.5} />
@@ -429,10 +431,10 @@ export const Browse: React.FC = () => {
             </div>
           </div>
 
-          {/* Desktop Categories Multi-Select Chips Row */}
-          <div className="hidden lg:flex items-center gap-1.5 overflow-x-auto pb-1 pt-1">
-            <span className="text-[12px] font-semibold text-ink-muted mr-2 shrink-0">
-              Categories:
+          {/* Desktop Categories Multi-Select Chips Row (wraps cleanly, pill-shaped) */}
+          <div className="hidden lg:flex flex-wrap items-center gap-1.5 pt-0.5">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-ink-muted mr-1.5 shrink-0">
+              Categories
             </span>
             {collegeConfig.categories.map((c) => {
               const isSelected = selectedCategories.includes(c.id);
@@ -443,11 +445,11 @@ export const Browse: React.FC = () => {
                   onClick={() => toggleCategory(c.id)}
                   aria-pressed={isSelected}
                   className={cn(
-                    "px-2.5 py-1 text-[12px] font-medium rounded-[4px] border select-none transition-colors shrink-0 cursor-pointer",
+                    "px-3 py-1 text-[12px] font-medium rounded-full border select-none transition-colors shrink-0 cursor-pointer",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-green",
                     isSelected
-                      ? "bg-green-tint text-campus-green border-[#B8D4FF] font-semibold"
-                      : "bg-paper text-ink border-line hover:border-campus-green"
+                      ? "bg-[#141413] text-white border-[#141413] font-semibold"
+                      : "bg-surface text-ink-muted border-line/80 hover:text-ink hover:border-ink/30"
                   )}
                 >
                   {c.label}
