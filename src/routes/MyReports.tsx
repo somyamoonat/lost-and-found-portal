@@ -261,7 +261,7 @@ export const MyReports: React.FC = () => {
           res.claims.map((c) => {
             const mapped = toUserReport(c.item);
             if (c.status === "approved") mapped.currentStageIndex = 3;
-            else if (c.status === "pending") mapped.currentStageIndex = 1;
+            else if (c.status === "pending" || c.status === "awaiting_review") mapped.currentStageIndex = 1;
             return mapped;
           })
         );
