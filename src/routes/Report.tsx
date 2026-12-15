@@ -105,7 +105,6 @@ export const Report: React.FC = () => {
   const [photoName, setPhotoName] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
-  const [verificationDetail, setVerificationDetail] = useState("");
 
   const [handoverMethod, setHandoverMethod] = useState<"desk" | "finder_holding">("desk");
   const [contactPreference, setContactPreference] = useState<"email" | "phone" | "desk_pickup">("email");
@@ -150,7 +149,6 @@ export const Report: React.FC = () => {
         if (draft.building) setBuilding(draft.building);
         if (draft.spot) setSpot(draft.spot);
         if (draft.dateTime) setDateTime(draft.dateTime);
-        if (draft.verificationDetail) setVerificationDetail(draft.verificationDetail);
         if (draft.contactName) setContactName(draft.contactName);
         if (draft.contactEmail) setContactEmail(draft.contactEmail);
         if (draft.contactPhone) setContactPhone(draft.contactPhone);
@@ -177,7 +175,6 @@ export const Report: React.FC = () => {
           building,
           spot,
           dateTime,
-          verificationDetail,
           handoverMethod,
           contactPreference,
           contactName,
@@ -204,7 +201,6 @@ export const Report: React.FC = () => {
     building,
     spot,
     dateTime,
-    verificationDetail,
     handoverMethod,
     contactPreference,
     contactName,
@@ -233,11 +229,6 @@ export const Report: React.FC = () => {
       }
       if (!dateTime) {
         newErrors.dateTime = "Date and approximate time are required.";
-      }
-    } else if (stepIndex === 3) {
-      if (reportType === "found" && !verificationDetail.trim()) {
-        newErrors.verificationDetail =
-          "Private verification detail is required for found items to verify the rightful owner.";
       }
     } else if (stepIndex === 4) {
       if (!contactName.trim()) {
@@ -378,7 +369,6 @@ export const Report: React.FC = () => {
       dateTime,
       photoUrl,
       photoName,
-      verificationDetail: reportType === "found" ? verificationDetail.trim() : undefined,
       handoverMethod: reportType === "found" ? handoverMethod : undefined,
       contactName: contactName.trim(),
       contactEmail: contactEmail.trim(),
@@ -528,7 +518,6 @@ export const Report: React.FC = () => {
                   setColor("");
                   setBrand("");
                   setSpot("");
-                  setVerificationDetail("");
                   setPhotoUrl(null);
                   setPhotoName(null);
                 }}
@@ -1116,51 +1105,6 @@ export const Report: React.FC = () => {
                           </motion.div>
                         )}
                       </div>
-
-                      {/* Private Verification Detail for FOUND items */}
-                      {reportType === "found" && (
-                        <div className="space-y-2 pt-2 border-t border-line">
-                          <div className="flex items-center gap-2 text-campus-green text-[14px] font-medium">
-                            <Shield className="w-4 h-4" strokeWidth={1.5} />
-                            <span className="text-ink font-semibold">Private verification detail</span>
-                            <span className="text-brick">*</span>
-                          </div>
-                          <p className="text-[13px] text-ink-muted leading-relaxed">
-                            This detail is <strong>never shown publicly</strong>. Intake desk staff use it to verify the true owner before releasing custody.
-                          </p>
-                          <textarea
-                            data-field="verificationDetail"
-                            rows={3}
-                            placeholder="e.g. Phone wallpaper image, engraved initials on back, specific keychain attached, items inside wallet"
-                            value={verificationDetail}
-                            onChange={(e) => {
-                              setVerificationDetail(e.target.value);
-                              if (errors.verificationDetail) {
-                                setErrors((prev) => ({ ...prev, verificationDetail: "" }));
-                              }
-                            }}
-                            className={cn(
-                              "w-full px-3.5 py-2.5 text-[14px] bg-surface text-ink placeholder:text-ink-muted/60 rounded-[6px] border outline-none transition-all duration-150 resize-none",
-                              errors.verificationDetail
-                                ? "border-brick ring-1 ring-brick"
-                                : "border-line focus:border-campus-green focus:ring-1 focus:ring-campus-green"
-                            )}
-                          />
-                          <AnimatePresence>
-                            {errors.verificationDetail && (
-                              <motion.div
-                                initial={{ opacity: 0, height: 0 }}
-                                animate={{ opacity: 1, height: "auto" }}
-                                exit={{ opacity: 0, height: 0 }}
-                                className="flex items-center gap-1.5 text-[12px] text-brick pt-1"
-                              >
-                                <AlertCircle className="w-3.5 h-3.5" />
-                                <span>{errors.verificationDetail}</span>
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-                        </div>
-                      )}
                     </div>
                   )}
 
