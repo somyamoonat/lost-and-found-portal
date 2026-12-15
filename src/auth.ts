@@ -199,6 +199,30 @@ export const auth = {
     return { success: true, needsConfirmation: true };
   },
 
+  async signInWithGoogleIdToken(
+    idToken: string,
+    nonce: string
+  ): Promise<{ success: boolean; user?: User; error?: string }> {
+    if (!supabase || isMockMode) {
+      return {
+        success: false,
+        error: "Google sign-in is not configured. Add valid Supabase credentials and set VITE_USE_MOCK=false.",
+      };
+    }
+
+    const { data, error } = await supabase.auth.signInWithIdToken({
+      provider: "google",
+      token: idToken,
+      nonce,
+    });
+
+    if (error) return { success: false, error: error.message };
+    if (!data.user) return { success: false, error: "Supabase did not return an authenticated user." };
+
+    applySessionUser(data.user);
+    return { success: true, user: mapAuthUser(data.user) };
+  },
+
   async signInWithGoogle(redirectPath = "/my-reports"): Promise<{ success: boolean; error?: string }> {
     if (!supabase || isMockMode) {
       return {
