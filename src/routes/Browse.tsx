@@ -431,28 +431,38 @@ export const Browse: React.FC = () => {
             </div>
           </div>
 
-          {/* Desktop Categories Multi-Select Chips Row (single clean row) */}
-          <div className="hidden lg:flex items-center gap-1.5 pt-0.5 overflow-x-auto no-scrollbar">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-ink-muted mr-1 shrink-0">
-              Categories
-            </span>
+          {/* Desktop Categories Multi-Select Chips Row (single clean centered row, no scrollbar) */}
+          <div className="hidden lg:flex flex-wrap items-center justify-center gap-1.5 pt-0.5">
             {collegeConfig.categories.map((c) => {
               const isSelected = selectedCategories.includes(c.id);
+              const shortLabelMap: Record<string, string> = {
+                electronics: "Electronics",
+                "wallets-ids": "Wallets & IDs",
+                keys: "Keys",
+                "books-stationery": "Books",
+                "bags-backpacks": "Bags",
+                clothing: "Clothing",
+                "water-bottles": "Water bottles",
+                "glasses-accessories": "Eyewear",
+                other: "Misc",
+              };
+              const pillLabel = shortLabelMap[c.id] || c.label;
               return (
                 <button
                   key={c.id}
                   type="button"
                   onClick={() => toggleCategory(c.id)}
                   aria-pressed={isSelected}
+                  title={c.label}
                   className={cn(
-                    "px-2.5 py-1 text-[11.5px] font-medium rounded-full border select-none transition-colors shrink-0 cursor-pointer whitespace-nowrap",
+                    "px-3.5 py-1 text-[12px] font-medium rounded-full border select-none transition-colors shrink-0 cursor-pointer whitespace-nowrap",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-green",
                     isSelected
                       ? "bg-[#141413] text-white border-[#141413] font-semibold"
                       : "bg-surface text-ink-muted border-line/80 hover:text-ink hover:border-ink/30"
                   )}
                 >
-                  {c.label}
+                  {pillLabel}
                 </button>
               );
             })}
