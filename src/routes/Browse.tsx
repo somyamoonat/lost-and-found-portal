@@ -431,9 +431,9 @@ export const Browse: React.FC = () => {
             </div>
           </div>
 
-          {/* Desktop Categories Multi-Select Chips Row (wraps cleanly, pill-shaped) */}
-          <div className="hidden lg:flex flex-wrap items-center gap-1.5 pt-0.5">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-ink-muted mr-1.5 shrink-0">
+          {/* Desktop Categories Multi-Select Chips Row (single clean row) */}
+          <div className="hidden lg:flex items-center gap-1.5 pt-0.5 overflow-x-auto no-scrollbar">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-ink-muted mr-1 shrink-0">
               Categories
             </span>
             {collegeConfig.categories.map((c) => {
@@ -445,7 +445,7 @@ export const Browse: React.FC = () => {
                   onClick={() => toggleCategory(c.id)}
                   aria-pressed={isSelected}
                   className={cn(
-                    "px-3 py-1 text-[12px] font-medium rounded-full border select-none transition-colors shrink-0 cursor-pointer",
+                    "px-2.5 py-1 text-[11.5px] font-medium rounded-full border select-none transition-colors shrink-0 cursor-pointer whitespace-nowrap",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-green",
                     isSelected
                       ? "bg-[#141413] text-white border-[#141413] font-semibold"
