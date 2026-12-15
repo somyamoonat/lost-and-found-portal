@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 import {
@@ -20,6 +20,8 @@ import { springs, easings, durations } from "@/motion/tokens";
 import { getCategoryIcon } from "@/components/ui/ItemCard";
 import { useAuth } from "@/auth";
 import { api } from "@/data/api";
+import type { Item } from "@/data/items";
+import { isMockMode } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
 export interface TimelineStage {
@@ -191,12 +193,90 @@ export const MyReports: React.FC = () => {
   const [previousTab, setPreviousTab] = useState<TabKey>("lost");
 
   // Tab datasets with withdraw and undo support
-  const [lostItems, setLostItems] = useState<UserReportItem[]>(initialLostItems);
-  const [foundItems, setFoundItems] = useState<UserReportItem[]>(initialFoundItems);
-  const [claimItems, setClaimItems] = useState<UserReportItem[]>(initialClaimItems);
+  const [lostItems, setLostItems] = useState<UserReportItem[]>(
+    () => (isMockMode ? initialLostItems : [])
+  );
+  const [foundItems, setFoundItems] = useState<UserReportItem[]>(
+    () => (isMockMode ? initialFoundItems : [])
+  );
+  const [claimItems, setClaimItems] = useState<UserReportItem[]>(
+    () => (isMockMode ? initialClaimItems : [])
+  );
+  const [isLoadingReports, setIsLoadingReports] = useState(!isMockMode);
 
   // Expanded row tracker
-  const [expandedRowId, setExpandedRowId] = useState<string | null>("2041");
+  const [expandedRowId, setExpandedRowId] = useState<string | null>(
+    isMockMode ? "2041" : null
+  );
+
+  useEffect(() => {
+    if (isMockMode) return;
+    if (!user?.id) {
+      setLostItems([]);
+      setFoundItems([]);
+      setClaimItems([]);
+      setIsLoadingReports(false);
+      return;
+    }
+
+    let cancelled = false;
+    setIsLoadingReports(true);
+
+    const toUserReport = (item: Item): UserReportItem => {
+      const stageIdx =
+        item.status === "returned" ? 4 : item.status === "verified" ? 3 : 0;
+      const formattedDate = new Date(item.occurredAt).toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      });
+      return {
+        id: item.id,
+        refCode: item.refCode,
+        title: item.title,
+        category: item.category,
+        location: item.location,
+        buildingCode: item.buildingCode || "P3",
+        updatedAt: item.timeAgo,
+        status: item.status,
+        currentStageIndex: stageIdx,
+        photo: item.photo,
+        stages: [
+          { id: "s-0", name: "Reported", date: formattedDate, note: "Submitted via campus portal" },
+          { id: "s-1", name: "Matched", date: stageIdx >= 1 ? "Matched" : "Pending", note: "Intake desk review" },
+          { id: "s-2", name: "Verified", date: stageIdx >= 2 ? "Verified" : "Pending", note: "Ownership check" },
+          { id: "s-3", name: "Ready to collect", date: stageIdx >= 3 ? "Ready" : "Pending", note: item.currentlyHeldAt || "P3 Building, Ground Floor Student Services Desk" },
+          { id: "s-4", name: "Returned", date: stageIdx >= 4 ? "Completed" : "Pending", note: "Release sign-off at desk" },
+        ],
+      };
+    };
+
+    api
+      .getMyReports(user.id)
+      .then((res) => {
+        if (cancelled) return;
+        setLostItems(res.lost.map(toUserReport));
+        setFoundItems(res.found.map(toUserReport));
+        setClaimItems(
+          res.claims.map((c) => {
+            const mapped = toUserReport(c.item);
+            if (c.status === "approved") mapped.currentStageIndex = 3;
+            else if (c.status === "pending") mapped.currentStageIndex = 1;
+            return mapped;
+          })
+        );
+      })
+      .catch((err) => {
+        console.error("Failed to load user reports:", err);
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingReports(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id]);
 
   // Confirm withdrawal dialog state
   const [confirmWithdrawTarget, setConfirmWithdrawTarget] = useState<UserReportItem | null>(null);
@@ -392,7 +472,14 @@ export const MyReports: React.FC = () => {
           exit="exit"
           className="space-y-4"
         >
-          {getActiveList().length === 0 ? (
+          {isLoadingReports ? (
+            <div
+              role="status"
+              className="bg-surface border border-line rounded-[12px] p-8 text-center text-[14px] text-ink-muted"
+            >
+              Loading your submitted reports…
+            </div>
+          ) : getActiveList().length === 0 ? (
             /* Empty State per tab with direct action */
             <div
               data-testid={`empty-state-${activeTab}`}

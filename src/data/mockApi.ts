@@ -263,6 +263,18 @@ export const mockApi = {
   },
 
   /**
+   * Fetches reports and claims belonging to the signed-in user (mock).
+   */
+  async getMyReports(_userId: string): Promise<{
+    lost: Item[];
+    found: Item[];
+    claims: Array<{ id: string; status: string; createdAt: string; item: Item }>;
+  }> {
+    await simulateLatency();
+    return { lost: [], found: [], claims: [] };
+  },
+
+  /**
    * Deactivates / withdraws a report in the mock catalog.
    */
   async withdrawReport(itemId: string): Promise<{ success: boolean }> {

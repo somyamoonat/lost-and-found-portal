@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { isMockMode } from "@/lib/supabase";
 
 export interface NotificationItem {
   id: string;
@@ -9,7 +10,7 @@ export interface NotificationItem {
   refCode?: string;
 }
 
-const NOTIFICATIONS_STORAGE_KEY = "bst_notifications_data";
+const NOTIFICATIONS_STORAGE_KEY = isMockMode ? "bst_notifications_data" : "bst_notifications_live_v1";
 
 const initialNotifications: NotificationItem[] = [
   {
@@ -45,15 +46,17 @@ const initialNotifications: NotificationItem[] = [
   },
 ];
 
+const defaultNotifications: NotificationItem[] = isMockMode ? initialNotifications : [];
+
 const listeners = new Set<(items: NotificationItem[]) => void>();
 
 function getStoredNotifications(): NotificationItem[] {
   try {
     const raw = localStorage.getItem(NOTIFICATIONS_STORAGE_KEY);
-    if (!raw) return initialNotifications;
+    if (!raw) return defaultNotifications;
     return JSON.parse(raw);
   } catch {
-    return initialNotifications;
+    return defaultNotifications;
   }
 }
 

@@ -175,6 +175,24 @@ export const api = {
   },
 
   /**
+   * Fetches reports and claims belonging to the signed-in user.
+   */
+  async getMyReports(userId: string): Promise<{
+    lost: Item[];
+    found: Item[];
+    claims: Array<{ id: string; status: string; createdAt: string; item: Item }>;
+  }> {
+    if (!isMockMode && supabase) {
+      try {
+        return await supabaseApi.getMyReports(userId);
+      } catch (err) {
+        return handleSupabaseError(err, () => mockApi.getMyReports(userId));
+      }
+    }
+    return mockApi.getMyReports(userId);
+  },
+
+  /**
    * Withdraws a reported item by ID or reference code.
    */
   async withdrawReport(itemId: string): Promise<{ success: boolean }> {

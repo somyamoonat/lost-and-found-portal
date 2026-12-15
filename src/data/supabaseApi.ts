@@ -390,6 +390,64 @@ export const supabaseApi = {
   },
 
   /**
+   * Fetches reports filed by the signed-in user and claims they submitted.
+   */
+  async getMyReports(userId: string): Promise<{
+    lost: Item[];
+    found: Item[];
+    claims: Array<{ id: string; status: string; createdAt: string; item: Item }>;
+  }> {
+    if (!supabase) throw new Error("Supabase client not initialized.");
+
+    const { data: myItemRows, error: itemsErr } = await supabase
+      .from("public_items")
+      .select("*")
+      .eq("reporter_id", userId)
+      .order("created_at", { ascending: false });
+
+    if (itemsErr) throw itemsErr;
+
+    const myItems = (myItemRows || []).map(mapDbItemToClient);
+    const lost = myItems.filter((item) => item.type === "lost");
+    const found = myItems.filter((item) => item.type === "found");
+
+    const { data: myClaimRows, error: claimsErr } = await supabase
+      .from("claims")
+      .select("id, item_id, status, created_at")
+      .eq("claimant_id", userId)
+      .order("created_at", { ascending: false });
+
+    if (claimsErr) throw claimsErr;
+
+    let claims: Array<{ id: string; status: string; createdAt: string; item: Item }> = [];
+    if (myClaimRows && myClaimRows.length > 0) {
+      const itemIds = Array.from(new Set(myClaimRows.map((c) => c.item_id)));
+      const { data: claimedItemRows, error: claimedErr } = await supabase
+        .from("public_items")
+        .select("*")
+        .in("id", itemIds);
+
+      if (claimedErr) throw claimedErr;
+
+      const byId = new Map((claimedItemRows || []).map((row) => [row.id, mapDbItemToClient(row)]));
+      claims = myClaimRows
+        .map((c) => {
+          const item = byId.get(c.item_id);
+          if (!item) return null;
+          return {
+            id: c.id,
+            status: c.status,
+            createdAt: c.created_at,
+            item,
+          };
+        })
+        .filter((c): c is { id: string; status: string; createdAt: string; item: Item } => c !== null);
+    }
+
+    return { lost, found, claims };
+  },
+
+  /**
    * Withdraws a reported item by ID or reference code.
    */
   async withdrawReport(itemId: string): Promise<{ success: boolean }> {
