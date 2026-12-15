@@ -25,6 +25,7 @@ import { collegeConfig } from "@/config/college";
 import { api, type ReportSubmission } from "@/data/api";
 import { ClaimTicket } from "@/components/ui/ClaimTicket";
 import { Button } from "@/components/ui/Button";
+import { useToast } from "@/motion/Toast";
 import { springs, easings, durations } from "@/motion/tokens";
 import { cn } from "@/lib/utils";
 
@@ -77,6 +78,8 @@ export const Report: React.FC = () => {
   const [maxStepReached, setMaxStepReached] = useState(0);
   const [direction, setDirection] = useState<1 | -1>(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const { showToast } = useToast();
 
   useEffect(() => {
     setMaxStepReached((prev) => Math.max(prev, step));
@@ -354,6 +357,7 @@ export const Report: React.FC = () => {
   // Final Form Submission
   const handleSubmit = async () => {
     setIsSubmitting(true);
+    setSubmitError(null);
     const selectedBldg = collegeConfig.buildings.find((b) => b.id === building);
     const bldgName = selectedBldg ? selectedBldg.name : building;
 
@@ -389,6 +393,17 @@ export const Report: React.FC = () => {
       });
     } catch (err) {
       console.error("Submission failed", err);
+      const message =
+        err instanceof Error
+          ? err.message
+          : typeof err === "object" && err !== null && "message" in err
+          ? String((err as { message: unknown }).message)
+          : "Could not submit your report. Please try again.";
+      setSubmitError(message);
+      showToast({
+        title: "Submission failed",
+        description: message,
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -1402,6 +1417,28 @@ export const Report: React.FC = () => {
                           articles are preserved in central vault custody for 90 days.
                         </p>
                       </div>
+                    </div>
+                  )}
+
+                  {submitError && (
+                    <div
+                      role="alert"
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-brick/40 bg-brick/10 px-4 py-3 text-[13px] text-brick"
+                    >
+                      <div className="flex items-center gap-2">
+                        <AlertCircle className="w-4 h-4 shrink-0" />
+                        <span>{submitError}</span>
+                      </div>
+                      {submitError.toLowerCase().includes("sign in") && (
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => navigate(`/sign-in?redirect=${encodeURIComponent(`/report?type=${reportType}`)}`)}
+                        >
+                          Sign in
+                        </Button>
+                      )}
                     </div>
                   )}
 

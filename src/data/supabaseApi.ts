@@ -287,6 +287,11 @@ export const supabaseApi = {
   async submitReport(data: ReportSubmission): Promise<{ success: boolean; refCode: string; item: Item }> {
     if (!supabase) throw new Error("Supabase client not initialized.");
 
+    const { data: userData } = await supabase.auth.getUser();
+    if (!userData.user) {
+      throw new Error("Please sign in with your campus account before submitting a report.");
+    }
+
     let uploadedPhotoPath: string | null = null;
 
     // Handle photo upload if a file/data was provided
@@ -333,9 +338,12 @@ export const supabaseApi = {
         status: "open",
         photo_path: uploadedPhotoPath,
         private_detail: data.verificationDetail || null,
+        reporter_id: userData.user.id,
         held_at: data.type === "found" ? "P3 Building, Ground Floor Student Services Desk" : "With claimant / unverified",
       })
-      .select()
+      .select(
+        "id, ref_code, type, title, description, category, location, occurred_at, status, photo_path, reporter_id, held_at, created_at"
+      )
       .single();
 
     if (insertError || !inserted) {
