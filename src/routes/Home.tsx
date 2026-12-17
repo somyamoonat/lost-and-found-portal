@@ -162,7 +162,7 @@ export const Home: React.FC = () => {
           <img
             src="/bst-campus.jpg"
             alt=""
-            className="h-full w-full object-cover object-center opacity-[0.22]"
+            className="h-full w-full object-cover object-center opacity-[0.32]"
           />
         </div>
 
@@ -181,12 +181,12 @@ export const Home: React.FC = () => {
           {/* Monumental Condensed Display Headline */}
           <div className="text-center max-w-[1040px] mx-auto space-y-6">
             <div className="space-y-0.5">
-              <div className="overflow-hidden">
+              <div className="overflow-hidden py-2 -my-2">
                 <motion.h1
                   initial={{ y: "100%" }}
                   animate={{ y: 0 }}
                   transition={{ duration: durations.page, ease: easings.out, delay: 0 }}
-                  className="font-display text-[clamp(3.75rem,10vw,8rem)] leading-[0.88] tracking-[-0.02em] text-ink uppercase"
+                  className="font-display text-[clamp(3.75rem,10vw,8rem)] leading-[0.88] tracking-[-0.02em] text-ink uppercase drop-shadow-[0_10px_20px_rgba(17,17,17,0.18)]"
                 >
                   Campus Lost & Found
                 </motion.h1>
@@ -215,7 +215,7 @@ export const Home: React.FC = () => {
               transition={{ duration: durations.step, ease: easings.out, delay: 0.2 }}
               className="max-w-[740px] mx-auto pt-2 space-y-4"
             >
-              <div className="h-14 sm:h-[58px] bg-surface rounded-[4px] border border-ink/20 shadow-elevated flex items-center transition-colors focus-within:border-ink">
+              <div className="h-14 sm:h-[58px] bg-surface rounded-[4px] border border-ink/15 shadow-[0_12px_32px_-8px_rgba(17,17,17,0.14)] flex items-center transition-colors focus-within:border-ink">
                 <div className="pl-4 pr-2 text-ink-muted shrink-0 pointer-events-none">
                   <Search className="w-4 h-4" strokeWidth={1.5} />
                 </div>
