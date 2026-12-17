@@ -83,7 +83,7 @@ export const Navbar: React.FC = () => {
           {/* Left Floating Pill: Official BST Logo + Lost & Found */}
           <Link
             to="/"
-            className="pointer-events-auto inline-flex items-center bg-surface border border-line rounded-full px-3.5 sm:px-4 h-11 shadow-subtle hover:border-ink/35 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-green"
+            className="pointer-events-auto inline-flex items-center bg-white/60 backdrop-blur-2xl backdrop-saturate-150 border border-white/80 ring-1 ring-black/[0.05] rounded-full px-3.5 sm:px-4 h-11 shadow-[0_10px_30px_-6px_rgba(20,20,19,0.12),inset_0_1px_1px_rgba(255,255,255,0.95),inset_0_-1px_1px_rgba(255,255,255,0.35)] hover:bg-white/75 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-green"
             aria-label={`${collegeConfig.institution.name} Lost & Found home`}
           >
             <img
@@ -98,11 +98,11 @@ export const Navbar: React.FC = () => {
             <span className="w-1.5 h-1.5 rounded-full bg-campus-green ml-2 shrink-0" aria-hidden="true" />
           </Link>
 
-          {/* Center Floating Pill: Desktop Navigation Links with Sliding Hover & Active Pills */}
+          {/* Center Floating Pill: Desktop Navigation Links with Liquid Glass Sliding Pills */}
           <nav
             aria-label="Primary navigation"
             onMouseLeave={() => setHoveredHref(null)}
-            className="pointer-events-auto hidden md:flex items-center gap-1 bg-surface border border-line rounded-full p-1 h-11 shadow-subtle"
+            className="pointer-events-auto hidden md:flex items-center gap-1 bg-white/60 backdrop-blur-2xl backdrop-saturate-150 border border-white/80 ring-1 ring-black/[0.05] rounded-full p-1 h-11 shadow-[0_10px_30px_-6px_rgba(20,20,19,0.12),inset_0_1px_1px_rgba(255,255,255,0.95),inset_0_-1px_1px_rgba(255,255,255,0.35)]"
           >
             {navLinks.map((link) => {
               const active = isActiveLink(link.href);
@@ -124,14 +124,14 @@ export const Navbar: React.FC = () => {
                     <motion.div
                       layoutId="nav-hover-pill"
                       transition={springs.snappy}
-                      className="absolute inset-0 bg-paper border border-line rounded-full"
+                      className="absolute inset-0 bg-white/75 border border-white/90 shadow-[0_2px_10px_rgba(20,20,19,0.06),inset_0_1px_0.5px_rgba(255,255,255,0.95)] rounded-full"
                     />
                   )}
                   {active && (
                     <motion.div
                       layoutId="nav-active-pill"
                       transition={springs.snappy}
-                      className="absolute inset-0 bg-ink rounded-full"
+                      className="absolute inset-0 bg-[#141413]/90 backdrop-blur-md shadow-[0_4px_14px_rgba(20,20,19,0.22),inset_0_1px_0.5px_rgba(255,255,255,0.25)] rounded-full"
                     />
                   )}
                   <span className="relative z-10 flex items-center gap-1.5">
@@ -150,7 +150,7 @@ export const Navbar: React.FC = () => {
           </nav>
 
           {/* Right Floating Pill Cluster: Notifications, Auth & Primary CTA */}
-          <div className="pointer-events-auto flex items-center gap-1.5 bg-surface border border-line rounded-full p-1 h-11 shadow-subtle">
+          <div className="pointer-events-auto flex items-center gap-1.5 bg-white/60 backdrop-blur-2xl backdrop-saturate-150 border border-white/80 ring-1 ring-black/[0.05] rounded-full p-1 h-11 shadow-[0_10px_30px_-6px_rgba(20,20,19,0.12),inset_0_1px_1px_rgba(255,255,255,0.95),inset_0_-1px_1px_rgba(255,255,255,0.35)]">
             {/* Notification Bell Popover */}
             <div className="px-0.5">
               <NotificationPopover />
@@ -204,7 +204,7 @@ export const Navbar: React.FC = () => {
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.97 }}
               transition={transitions.microOut}
-              className="group hidden sm:inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-ink text-surface text-[12px] font-mono uppercase tracking-[0.06em] font-medium hover:bg-campus-green transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-green"
+              className="group hidden sm:inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[#141413]/90 backdrop-blur-md shadow-[0_4px_14px_rgba(20,20,19,0.2),inset_0_1px_0.5px_rgba(255,255,255,0.25)] text-surface text-[12px] font-mono uppercase tracking-[0.06em] font-medium hover:bg-campus-green transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-green"
             >
               <span>Report</span>
               <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" strokeWidth={1.5} />
