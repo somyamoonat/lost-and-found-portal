@@ -22,6 +22,7 @@ import {
   Package,
 } from "lucide-react";
 import { collegeConfig } from "@/config/college";
+import { useAuth } from "@/auth";
 import { api, type ReportSubmission } from "@/data/api";
 import { ClaimTicket } from "@/components/ui/ClaimTicket";
 import { Button } from "@/components/ui/Button";
@@ -80,6 +81,7 @@ export const Report: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const { showToast } = useToast();
+  const { user } = useAuth();
 
   useEffect(() => {
     setMaxStepReached((prev) => Math.max(prev, step));
@@ -136,6 +138,13 @@ export const Report: React.FC = () => {
       );
     }
   }, [reportType, searchParams, setSearchParams]);
+
+  // Auto-populate contact info from the signed-in campus account
+  useEffect(() => {
+    if (!user) return;
+    setContactName((prev) => prev.trim() || user.name || "");
+    setContactEmail((prev) => prev.trim() || user.email || "");
+  }, [user]);
 
   // Load draft from localStorage on mount if available
   useEffect(() => {
@@ -234,12 +243,14 @@ export const Report: React.FC = () => {
         newErrors.dateTime = "Date and approximate time are required.";
       }
     } else if (stepIndex === 4) {
-      if (!contactName.trim()) {
+      const effectiveName = (contactName || user?.name || "").trim();
+      const effectiveEmail = (contactEmail || user?.email || "").trim();
+      if (!effectiveName) {
         newErrors.contactName = "Your name is required.";
       }
-      if (!contactEmail.trim()) {
+      if (!effectiveEmail) {
         newErrors.contactEmail = "University email is required.";
-      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail.trim())) {
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(effectiveEmail)) {
         newErrors.contactEmail = "Please enter a valid email address.";
       }
     }
@@ -374,8 +385,8 @@ export const Report: React.FC = () => {
       photoUrl,
       photoName,
       handoverMethod: reportType === "found" ? handoverMethod : undefined,
-      contactName: contactName.trim(),
-      contactEmail: contactEmail.trim(),
+      contactName: (contactName || user?.name || "").trim(),
+      contactEmail: (contactEmail || user?.email || "").trim(),
       contactPhone: contactPhone.trim() || undefined,
     };
 
@@ -1206,83 +1217,105 @@ export const Report: React.FC = () => {
 
                       {/* Contact fields */}
                       <div className="space-y-4 pt-2 border-t border-line">
-                        <div className="space-y-1.5">
-                          <label className="block text-[14px] font-medium text-ink select-none">
-                            Your full name <span className="text-brick">*</span>
-                          </label>
-                          <input
-                            type="text"
-                            data-field="contactName"
-                            placeholder="e.g. Maya Lin"
-                            value={contactName}
-                            onChange={(e) => {
-                              setContactName(e.target.value);
-                              if (errors.contactName) setErrors((prev) => ({ ...prev, contactName: "" }));
-                            }}
-                            className={cn(
-                              "w-full px-3.5 py-2.5 text-[14px] bg-surface text-ink placeholder:text-ink-muted/60 rounded-[6px] border outline-none transition-all duration-150",
-                              errors.contactName
-                                ? "border-brick ring-1 ring-brick"
-                                : "border-line focus:border-campus-green focus:ring-1 focus:ring-campus-green"
-                            )}
-                          />
-                          <AnimatePresence>
-                            {errors.contactName && (
-                              <motion.div
-                                initial={{ opacity: 0, height: 0 }}
-                                animate={{ opacity: 1, height: "auto" }}
-                                exit={{ opacity: 0, height: 0 }}
-                                className="flex items-center gap-1.5 text-[12px] text-brick pt-1"
-                              >
-                                <AlertCircle className="w-3.5 h-3.5" />
-                                <span>{errors.contactName}</span>
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-                        </div>
+                        {user ? (
+                          <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-[8px] border border-line bg-paper/60">
+                            <div className="min-w-0">
+                              <div className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+                                Reporting as
+                              </div>
+                              <div className="text-[14px] font-semibold text-ink truncate">
+                                {user.name}
+                              </div>
+                              <div className="text-[12px] text-ink-muted truncate">
+                                {user.email}
+                              </div>
+                            </div>
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-green-tint text-campus-green text-[11px] font-medium shrink-0">
+                              <Check className="w-3 h-3" strokeWidth={2} />
+                              Verified
+                            </span>
+                          </div>
+                        ) : (
+                          <>
+                            <div className="space-y-1.5">
+                              <label className="block text-[14px] font-medium text-ink select-none">
+                                Your full name <span className="text-brick">*</span>
+                              </label>
+                              <input
+                                type="text"
+                                data-field="contactName"
+                                placeholder="e.g. Aarav Sharma"
+                                value={contactName}
+                                onChange={(e) => {
+                                  setContactName(e.target.value);
+                                  if (errors.contactName) setErrors((prev) => ({ ...prev, contactName: "" }));
+                                }}
+                                className={cn(
+                                  "w-full px-3.5 py-2.5 text-[14px] bg-surface text-ink placeholder:text-ink-muted/60 rounded-[6px] border outline-none transition-all duration-150",
+                                  errors.contactName
+                                    ? "border-brick ring-1 ring-brick"
+                                    : "border-line focus:border-campus-green focus:ring-1 focus:ring-campus-green"
+                                )}
+                              />
+                              <AnimatePresence>
+                                {errors.contactName && (
+                                  <motion.div
+                                    initial={{ opacity: 0, height: 0 }}
+                                    animate={{ opacity: 1, height: "auto" }}
+                                    exit={{ opacity: 0, height: 0 }}
+                                    className="flex items-center gap-1.5 text-[12px] text-brick pt-1"
+                                  >
+                                    <AlertCircle className="w-3.5 h-3.5" />
+                                    <span>{errors.contactName}</span>
+                                  </motion.div>
+                                )}
+                              </AnimatePresence>
+                            </div>
+
+                            <div className="space-y-1.5">
+                              <label className="block text-[14px] font-medium text-ink select-none">
+                                University email address <span className="text-brick">*</span>
+                              </label>
+                              <input
+                                type="email"
+                                data-field="contactEmail"
+                                placeholder={`e.g. usn@${collegeConfig.institution.emailDomain}`}
+                                value={contactEmail}
+                                onChange={(e) => {
+                                  setContactEmail(e.target.value);
+                                  if (errors.contactEmail) setErrors((prev) => ({ ...prev, contactEmail: "" }));
+                                }}
+                                className={cn(
+                                  "w-full px-3.5 py-2.5 text-[14px] bg-surface text-ink placeholder:text-ink-muted/60 rounded-[6px] border outline-none transition-all duration-150",
+                                  errors.contactEmail
+                                    ? "border-brick ring-1 ring-brick"
+                                    : "border-line focus:border-campus-green focus:ring-1 focus:ring-campus-green"
+                                )}
+                              />
+                              <AnimatePresence>
+                                {errors.contactEmail && (
+                                  <motion.div
+                                    initial={{ opacity: 0, height: 0 }}
+                                    animate={{ opacity: 1, height: "auto" }}
+                                    exit={{ opacity: 0, height: 0 }}
+                                    className="flex items-center gap-1.5 text-[12px] text-brick pt-1"
+                                  >
+                                    <AlertCircle className="w-3.5 h-3.5" />
+                                    <span>{errors.contactEmail}</span>
+                                  </motion.div>
+                                )}
+                              </AnimatePresence>
+                            </div>
+                          </>
+                        )}
 
                         <div className="space-y-1.5">
                           <label className="block text-[14px] font-medium text-ink select-none">
-                            University email address <span className="text-brick">*</span>
-                          </label>
-                          <input
-                            type="email"
-                            data-field="contactEmail"
-                            placeholder={`e.g. student@${collegeConfig.institution.emailDomain}`}
-                            value={contactEmail}
-                            onChange={(e) => {
-                              setContactEmail(e.target.value);
-                              if (errors.contactEmail) setErrors((prev) => ({ ...prev, contactEmail: "" }));
-                            }}
-                            className={cn(
-                              "w-full px-3.5 py-2.5 text-[14px] bg-surface text-ink placeholder:text-ink-muted/60 rounded-[6px] border outline-none transition-all duration-150",
-                              errors.contactEmail
-                                ? "border-brick ring-1 ring-brick"
-                                : "border-line focus:border-campus-green focus:ring-1 focus:ring-campus-green"
-                            )}
-                          />
-                          <AnimatePresence>
-                            {errors.contactEmail && (
-                              <motion.div
-                                initial={{ opacity: 0, height: 0 }}
-                                animate={{ opacity: 1, height: "auto" }}
-                                exit={{ opacity: 0, height: 0 }}
-                                className="flex items-center gap-1.5 text-[12px] text-brick pt-1"
-                              >
-                                <AlertCircle className="w-3.5 h-3.5" />
-                                <span>{errors.contactEmail}</span>
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-                        </div>
-
-                        <div className="space-y-1.5">
-                          <label className="block text-[14px] font-medium text-ink select-none">
-                            Telephone or mobile number (optional)
+                            Mobile number (optional)
                           </label>
                           <input
                             type="tel"
-                            placeholder="e.g. (555) 019-4822"
+                            placeholder="e.g. +91 98765 43210"
                             value={contactPhone}
                             onChange={(e) => setContactPhone(e.target.value)}
                             className="w-full px-3.5 py-2.5 text-[14px] bg-surface text-ink placeholder:text-ink-muted/60 rounded-[6px] border border-line outline-none focus:border-campus-green focus:ring-1 focus:ring-campus-green"
