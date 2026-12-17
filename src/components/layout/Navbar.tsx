@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { User, LogOut, Search, PlusCircle, ClipboardList, ArrowRight } from "lucide-react";
@@ -22,13 +22,64 @@ const navLinks: (NavLinkItem & { icon: React.ReactNode })[] = [
 ];
 
 /**
+ * Generates a capsule SDF displacement map for optical edge refraction (Apple Liquid Glass).
+ * Center stays neutral rgb(128,128,128) for crystal-clear legibility; the outer bezel
+ * refracts the backdrop inward like a curved glass lens.
+ */
+function createCapsuleDisplacementMap(width = 240, height = 44, bezel = 11): string {
+  if (typeof document === "undefined") return "";
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return "";
+
+  const img = ctx.createImageData(width, height);
+  const data = img.data;
+  const radius = height / 2;
+  const x1 = radius;
+  const x2 = width - radius;
+  const cy = radius;
+
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const idx = (y * width + x) * 4;
+      const cx = Math.max(x1, Math.min(x2, x + 0.5));
+      const vx = x + 0.5 - cx;
+      const vy = y + 0.5 - cy;
+      const distFromSpine = Math.hypot(vx, vy);
+      const distFromEdge = radius - distFromSpine;
+
+      let r = 128;
+      let g = 128;
+
+      if (distFromEdge > 0 && distFromEdge < bezel && distFromSpine > 0.001) {
+        const nx = vx / distFromSpine;
+        const ny = vy / distFromSpine;
+        const edgeProximity = 1 - distFromEdge / bezel;
+        const strength = Math.pow(edgeProximity, 1.85);
+        r = Math.max(0, Math.min(255, Math.round(128 - nx * strength * 127)));
+        g = Math.max(0, Math.min(255, Math.round(128 - ny * strength * 127)));
+      }
+
+      data[idx] = r;
+      data[idx + 1] = g;
+      data[idx + 2] = 128;
+      data[idx + 3] = 255;
+    }
+  }
+
+  ctx.putImageData(img, 0, 0);
+  return canvas.toDataURL("image/png");
+}
+
+/**
  * Navbar component:
- * - Wordmark: College short name in semibold + Lost & Found in regular weight (separated by thin line, no logo icon)
- * - Links with layoutId sliding underline
- * - Right: primary report button, notification bell, avatar / sign in
- * - Sticky with scroll-linked height easing (76px -> 60px) and 1px line border fade-in after 24px scroll
- * - Strictly NO blur and NO shadow
- * - Mobile menu button with morphing lines to X, full-height right sheet, staggered links, body scroll lock, Escape key close
+ * - Floating Apple-style Liquid Glass capsules with optical bezel refraction
+ * - Left: BST logo + Lost & Found
+ * - Center: Links with sliding glass active/hover pills
+ * - Right: Notification bell, avatar / sign in, primary report CTA
+ * - Mobile menu button with morphing lines to X, full-height right sheet
  */
 export const Navbar: React.FC = () => {
   const location = useLocation();
@@ -36,6 +87,15 @@ export const Navbar: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [hoveredHref, setHoveredHref] = useState<string | null>(null);
   const { user, isAuthenticated, signOut } = useAuth();
+
+  const displacementMapUrl = useMemo(() => createCapsuleDisplacementMap(), []);
+  const supportsSvgBackdrop = useMemo(() => {
+    if (typeof navigator === "undefined") return false;
+    return /Chrome\/|Chromium\/|Edg\//.test(navigator.userAgent) && Boolean(displacementMapUrl);
+  }, [displacementMapUrl]);
+  const pillGlassClass = supportsSvgBackdrop
+    ? "liquid-glass-pill liquid-glass-refract"
+    : "liquid-glass-pill";
 
   // Lock body scroll when mobile menu is open
   useEffect(() => {
@@ -78,12 +138,52 @@ export const Navbar: React.FC = () => {
 
   return (
     <>
+      {supportsSvgBackdrop && (
+        <svg
+          aria-hidden="true"
+          className="fixed w-0 h-0 pointer-events-none overflow-hidden"
+        >
+          <defs>
+            <filter
+              id="liquid-glass-refraction"
+              x="0%"
+              y="0%"
+              width="100%"
+              height="100%"
+              colorInterpolationFilters="sRGB"
+            >
+              <feImage
+                href={displacementMapUrl}
+                x="0%"
+                y="0%"
+                width="100%"
+                height="100%"
+                preserveAspectRatio="none"
+                result="dispMap"
+              />
+              <feGaussianBlur in="SourceGraphic" stdDeviation="0.6" result="softBg" />
+              <feDisplacementMap
+                in="softBg"
+                in2="dispMap"
+                scale="28"
+                xChannelSelector="R"
+                yChannelSelector="G"
+                result="refracted"
+              />
+              <feColorMatrix in="refracted" type="saturate" values="1.45" />
+            </filter>
+          </defs>
+        </svg>
+      )}
       <header className="fixed top-0 inset-x-0 z-40 pointer-events-none select-none py-3">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-3">
           {/* Left Floating Pill: Official BST Logo + Lost & Found */}
           <Link
             to="/"
-            className="pointer-events-auto inline-flex items-center liquid-glass-pill rounded-full px-3.5 sm:px-4 h-11 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-green"
+            className={cn(
+              "pointer-events-auto inline-flex items-center rounded-full px-3.5 sm:px-4 h-11 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-green",
+              pillGlassClass
+            )}
             aria-label={`${collegeConfig.institution.name} Lost & Found home`}
           >
             <img
@@ -102,7 +202,10 @@ export const Navbar: React.FC = () => {
           <nav
             aria-label="Primary navigation"
             onMouseLeave={() => setHoveredHref(null)}
-            className="pointer-events-auto hidden md:flex items-center gap-1 liquid-glass-pill rounded-full p-1 h-11"
+            className={cn(
+              "pointer-events-auto hidden md:flex items-center gap-1 rounded-full p-1 h-11",
+              pillGlassClass
+            )}
           >
             {navLinks.map((link) => {
               const active = isActiveLink(link.href);
@@ -150,7 +253,12 @@ export const Navbar: React.FC = () => {
           </nav>
 
           {/* Right Floating Pill Cluster: Notifications, Auth & Primary CTA */}
-          <div className="pointer-events-auto flex items-center gap-1.5 liquid-glass-pill rounded-full p-1 h-11">
+          <div
+            className={cn(
+              "pointer-events-auto flex items-center gap-1.5 rounded-full p-1 h-11",
+              pillGlassClass
+            )}
+          >
             {/* Notification Bell Popover */}
             <div className="px-0.5">
               <NotificationPopover />
