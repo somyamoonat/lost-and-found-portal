@@ -141,6 +141,52 @@ export const Home: React.FC = () => {
 
   return (
     <div className="bg-surface">
+      {/* SVG 3D specular bevel + depth shadow filter for Liquid Glass headline */}
+      <svg aria-hidden="true" className="fixed w-0 h-0 pointer-events-none overflow-hidden">
+        <defs>
+          <filter
+            id="liquid-glass-text"
+            filterUnits="objectBoundingBox"
+            x="-5%"
+            y="-15%"
+            width="110%"
+            height="145%"
+            colorInterpolationFilters="sRGB"
+          >
+            <feGaussianBlur in="SourceAlpha" stdDeviation="1.35" result="bevelBlur" />
+            <feSpecularLighting
+              in="bevelBlur"
+              surfaceScale="4.5"
+              specularConstant="0.85"
+              specularExponent="24"
+              lightingColor="#ffffff"
+              result="specRaw"
+            >
+              <feDistantLight azimuth="225" elevation="52" />
+            </feSpecularLighting>
+            <feComposite in="specRaw" in2="SourceAlpha" operator="in" result="specClipped" />
+            <feComposite
+              in="SourceGraphic"
+              in2="specClipped"
+              operator="arithmetic"
+              k1="0"
+              k2="1"
+              k3="0.9"
+              k4="0"
+              result="glassLit"
+            />
+            <feDropShadow
+              in="glassLit"
+              dx="0"
+              dy="8"
+              stdDeviation="6"
+              floodColor="#111111"
+              floodOpacity="0.22"
+            />
+          </filter>
+        </defs>
+      </svg>
+
       {/* =========================================================================
           (01) MONUMENTAL GALLERY HERO (Ateliers-inspired, Cursor-Reactive Grid)
           ========================================================================= */}
@@ -181,12 +227,12 @@ export const Home: React.FC = () => {
           {/* Monumental Condensed Display Headline */}
           <div className="text-center max-w-[1040px] mx-auto space-y-6">
             <div className="space-y-0.5">
-              <div className="overflow-hidden py-2 -my-2">
+              <div className="overflow-hidden py-3 -my-3">
                 <motion.h1
                   initial={{ y: "100%" }}
                   animate={{ y: 0 }}
                   transition={{ duration: durations.page, ease: easings.out, delay: 0 }}
-                  className="font-display text-[clamp(3.75rem,10vw,8rem)] leading-[0.88] tracking-[-0.02em] text-ink uppercase drop-shadow-[0_10px_20px_rgba(17,17,17,0.18)]"
+                  className="font-display text-[clamp(3.75rem,10vw,8rem)] leading-[0.88] tracking-[-0.02em] uppercase liquid-glass-headline"
                 >
                   Campus Lost & Found
                 </motion.h1>
