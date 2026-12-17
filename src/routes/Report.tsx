@@ -116,7 +116,6 @@ export const Report: React.FC = () => {
   const [uploadProgress, setUploadProgress] = useState(0);
 
   const [handoverMethod, setHandoverMethod] = useState<"desk" | "finder_holding">("desk");
-  const [contactPreference, setContactPreference] = useState<"email" | "phone" | "desk_pickup">("email");
   const [contactName, setContactName] = useState("");
   const [contactEmail, setContactEmail] = useState("");
   const [contactPhone, setContactPhone] = useState("");
@@ -169,7 +168,6 @@ export const Report: React.FC = () => {
         if (draft.contactEmail) setContactEmail(draft.contactEmail);
         if (draft.contactPhone) setContactPhone(draft.contactPhone);
         if (draft.handoverMethod) setHandoverMethod(draft.handoverMethod);
-        if (draft.contactPreference) setContactPreference(draft.contactPreference);
       }
     } catch {
       // Ignore storage read errors
@@ -192,7 +190,6 @@ export const Report: React.FC = () => {
           spot,
           dateTime,
           handoverMethod,
-          contactPreference,
           contactName,
           contactEmail,
           contactPhone,
@@ -218,7 +215,6 @@ export const Report: React.FC = () => {
     spot,
     dateTime,
     handoverMethod,
-    contactPreference,
     contactName,
     contactEmail,
     contactPhone,
@@ -1143,17 +1139,17 @@ export const Report: React.FC = () => {
                     <div className="space-y-6">
                       <div className="space-y-1">
                         <h2 className="type-h2 text-ink">
-                          {reportType === "found" ? "Handover status & contact" : "Contact preferences"}
+                          {reportType === "found" ? "Handover status & contact" : "Contact details"}
                         </h2>
                         <p className="type-body text-ink-muted">
                           {reportType === "found"
                             ? "Tell us where the physical item currently is and how we can reach you."
-                            : "How should Central Intake alert you once a verified matching item arrives?"}
+                            : "Confirm how the Student Services Desk can reach you if a match is turned in."}
                         </p>
                       </div>
 
                       {/* Found: Handover status */}
-                      {reportType === "found" ? (
+                      {reportType === "found" && (
                         <div className="space-y-3">
                           <label className="block text-[14px] font-medium text-ink select-none">
                             Physical item custody
@@ -1187,34 +1183,6 @@ export const Report: React.FC = () => {
                                 In your custody until the claimant verifies ownership through the portal.
                               </p>
                             </div>
-                          </div>
-                        </div>
-                      ) : (
-                        /* Lost: Contact preference */
-                        <div className="space-y-3">
-                          <label className="block text-[14px] font-medium text-ink select-none">
-                            Notification preference
-                          </label>
-                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            {[
-                              { id: "email", label: "Email alert", desc: "Automated instant message" },
-                              { id: "phone", label: "Phone / SMS", desc: "Urgent text notification" },
-                              { id: "desk_pickup", label: "Desk collection", desc: "Manual pickup at desk" },
-                            ].map((pref) => (
-                              <div
-                                key={pref.id}
-                                onClick={() => setContactPreference(pref.id as any)}
-                                className={cn(
-                                  "p-3 rounded-[6px] border cursor-pointer transition-colors text-left select-none",
-                                  contactPreference === pref.id
-                                    ? "border-campus-green bg-green-tint/40 text-ink"
-                                    : "border-line bg-surface hover:border-line/80 text-ink"
-                                )}
-                              >
-                                <div className="font-medium text-[13px]">{pref.label}</div>
-                                <p className="text-[11px] text-ink-muted mt-0.5">{pref.desc}</p>
-                              </div>
-                            ))}
                           </div>
                         </div>
                       )}
@@ -1432,7 +1400,7 @@ export const Report: React.FC = () => {
                                 ? handoverMethod === "desk"
                                   ? "Delivered to intake desk"
                                   : "Finder holding safely"
-                                : `Alert method: ${contactPreference}`}
+                                : "Track status in My Reports"}
                               {contactPhone ? ` · Tel: ${contactPhone}` : ""}
                             </div>
                           </div>
