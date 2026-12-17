@@ -18,6 +18,8 @@ import {
   Lock,
 } from "lucide-react";
 import { collegeConfig } from "@/config/college";
+import { useAuth } from "@/auth";
+import { useToast } from "@/motion/Toast";
 import { api, type ClaimSubmission } from "@/data/api";
 import type { Item } from "@/data/items";
 import { StatusChip } from "@/motion/StatusChip";
@@ -37,6 +39,8 @@ import { cn } from "@/lib/utils";
 export const ItemDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const { showToast } = useToast();
 
   // Item state
   const [item, setItem] = useState<Item | null>(null);
@@ -59,11 +63,21 @@ export const ItemDetail: React.FC = () => {
   // Claim form fields
   const [claimDescription, setClaimDescription] = useState("");
   const [identifyingDetail, setIdentifyingDetail] = useState("");
-  const [lostDate, setLostDate] = useState("2026-11-21T08:30");
-  const [lostLocation, setLostLocation] = useState(collegeConfig.buildings[0]?.name || "P3 Building — Academic & Smart Classrooms");
+  const [lostDate, setLostDate] = useState(() => {
+    const now = new Date();
+    const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+    return local.toISOString().slice(0, 16);
+  });
+  const [lostLocation, setLostLocation] = useState(collegeConfig.buildings[0]?.name || "Ground Floor");
   const [proofFileName, setProofFileName] = useState<string | null>(null);
   const [claimantName, setClaimantName] = useState("");
   const [claimantEmail, setClaimantEmail] = useState("");
+
+  useEffect(() => {
+    if (!user) return;
+    setClaimantName((prev) => prev.trim() || user.name || "");
+    setClaimantEmail((prev) => prev.trim() || user.email || "");
+  }, [user]);
 
   // Track viewport width for responsive sheet behavior (right slide on desktop, bottom sheet on mobile)
   const [isMobile, setIsMobile] = useState(false);
@@ -156,8 +170,8 @@ export const ItemDetail: React.FC = () => {
       lostDate,
       lostLocation,
       proofFileName: proofFileName || undefined,
-      claimantName,
-      claimantEmail,
+      claimantName: (claimantName || user?.name || "").trim(),
+      claimantEmail: (claimantEmail || user?.email || "").trim(),
     };
 
     try {
@@ -168,6 +182,16 @@ export const ItemDetail: React.FC = () => {
       setItem((prev) => (prev ? { ...prev, status: "verified" } : null));
     } catch (err) {
       console.error("Claim submission failed:", err);
+      const message =
+        err instanceof Error
+          ? err.message
+          : typeof err === "object" && err !== null && "message" in err
+          ? String((err as { message: unknown }).message)
+          : "Could not submit claim. Please sign in and try again.";
+      showToast({
+        title: "Claim submission failed",
+        description: message,
+      });
       setIsSubmittingClaim(false);
     }
   };
@@ -881,35 +905,55 @@ export const ItemDetail: React.FC = () => {
                       </div>
 
                       {/* Claimant Contact Details */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                        <div className="space-y-1.5">
-                          <label className="text-[13px] font-semibold text-ink block">
-                            Your full name <span className="text-brick">*</span>
-                          </label>
-                          <input
-                            type="text"
-                            required
-                            value={claimantName}
-                            onChange={(e) => setClaimantName(e.target.value)}
-                            placeholder="e.g. Alex Morgan"
-                            className="w-full h-10 px-3 text-[14px] text-ink bg-paper border border-line rounded-[6px] outline-none focus:border-campus-green focus:ring-2 focus:ring-campus-green"
-                          />
+                      {user ? (
+                        <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[8px] border border-line bg-paper/70">
+                          <div className="min-w-0">
+                            <div className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+                              Claiming as
+                            </div>
+                            <div className="text-[13px] font-semibold text-ink truncate">
+                              {user.name}
+                            </div>
+                            <div className="text-[12px] text-ink-muted truncate">
+                              {user.email}
+                            </div>
+                          </div>
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-green-tint text-campus-green text-[11px] font-medium shrink-0">
+                            <Check className="w-3 h-3" strokeWidth={2} />
+                            Verified
+                          </span>
                         </div>
+                      ) : (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                          <div className="space-y-1.5">
+                            <label className="text-[13px] font-semibold text-ink block">
+                              Your full name <span className="text-brick">*</span>
+                            </label>
+                            <input
+                              type="text"
+                              required
+                              value={claimantName}
+                              onChange={(e) => setClaimantName(e.target.value)}
+                              placeholder="e.g. Aarav Sharma"
+                              className="w-full h-10 px-3 text-[14px] text-ink bg-paper border border-line rounded-[6px] outline-none focus:border-campus-green focus:ring-2 focus:ring-campus-green"
+                            />
+                          </div>
 
-                        <div className="space-y-1.5">
-                          <label className="text-[13px] font-semibold text-ink block">
-                            College email address <span className="text-brick">*</span>
-                          </label>
-                          <input
-                            type="email"
-                            required
-                            value={claimantEmail}
-                            onChange={(e) => setClaimantEmail(e.target.value)}
-                            placeholder={`username@${collegeConfig.institution.emailDomain}`}
-                            className="w-full h-10 px-3 text-[14px] text-ink bg-paper border border-line rounded-[6px] outline-none focus:border-campus-green focus:ring-2 focus:ring-campus-green"
-                          />
+                          <div className="space-y-1.5">
+                            <label className="text-[13px] font-semibold text-ink block">
+                              College email address <span className="text-brick">*</span>
+                            </label>
+                            <input
+                              type="email"
+                              required
+                              value={claimantEmail}
+                              onChange={(e) => setClaimantEmail(e.target.value)}
+                              placeholder={`usn@${collegeConfig.institution.emailDomain}`}
+                              className="w-full h-10 px-3 text-[14px] text-ink bg-paper border border-line rounded-[6px] outline-none focus:border-campus-green focus:ring-2 focus:ring-campus-green"
+                            />
+                          </div>
                         </div>
-                      </div>
+                      )}
 
                       {/* Submit Button with NO WIDTH CHANGE during spinner state */}
                       <div className="pt-3">
