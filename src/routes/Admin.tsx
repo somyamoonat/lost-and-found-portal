@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 import {
@@ -23,14 +23,16 @@ import { Dialog } from "@/motion/Dialog";
 import { AnimatedNumber } from "@/motion/AnimatedNumber";
 import { useToast } from "@/motion/Toast";
 import { springs, durations } from "@/motion/tokens";
-import { placeholderItems } from "@/data/items";
+import { placeholderItems, type Item } from "@/data/items";
 import { api } from "@/data/api";
+import { isMockMode } from "@/lib/supabase";
 import { getCategoryIcon } from "@/components/ui/ItemCard";
 import { cn } from "@/lib/utils";
 
 // Claim record structure with rich double-sided verification data
 export interface AdminClaim {
   id: string;
+  itemId?: string;
   refCode: string;
   itemTitle: string;
   category: string;
@@ -179,9 +181,14 @@ export const Admin: React.FC = () => {
   // Mock staff role
   const [staffRole, setStaffRole] = useState<"attendant" | "supervisor">("attendant");
 
-  // Claims datasets
-  const [claims, setClaims] = useState<AdminClaim[]>(initialClaims);
-  const [expandedClaimId, setExpandedClaimId] = useState<string | null>("2041");
+  // Claims & inventory datasets
+  const [claims, setClaims] = useState<AdminClaim[]>(() => (isMockMode ? initialClaims : []));
+  const [inventoryItems, setInventoryItems] = useState<Item[]>(() =>
+    isMockMode ? placeholderItems : []
+  );
+  const [expandedClaimId, setExpandedClaimId] = useState<string | null>(
+    isMockMode ? "2041" : null
+  );
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "awaiting_review" | "ready_to_collect">("all");
@@ -191,7 +198,33 @@ export const Admin: React.FC = () => {
   const tableRef = useRef<HTMLTableElement | null>(null);
 
   // Counters
-  const [returnedMonthCount, setReturnedMonthCount] = useState(48);
+  const [returnedMonthCount, setReturnedMonthCount] = useState(isMockMode ? 48 : 0);
+
+  useEffect(() => {
+    if (isMockMode) return;
+    let cancelled = false;
+
+    Promise.all([api.getAdminClaims(), api.getItems({ limit: 100 })])
+      .then(([loadedClaims, loadedItems]) => {
+        if (cancelled) return;
+        const typedClaims = loadedClaims as AdminClaim[];
+        setClaims(typedClaims);
+        setInventoryItems(loadedItems.items);
+        setReturnedMonthCount(
+          typedClaims.filter((c) => c.status === "returned").length
+        );
+        if (typedClaims.length > 0) {
+          setExpandedClaimId(typedClaims[0].id);
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to load admin console data:", err);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Dialog targets
   const [approveTarget, setApproveTarget] = useState<AdminClaim | null>(null);
@@ -278,7 +311,7 @@ export const Admin: React.FC = () => {
     );
 
     // Call API with rollback on failure
-    api.approveClaim(target.id).catch((err) => {
+    api.approveClaim(target.id, target.itemId).catch((err) => {
       console.error("Failed to approve claim:", err);
       // Rollback to previous state
       setClaims(previousClaims);
@@ -311,12 +344,25 @@ export const Admin: React.FC = () => {
     if (!rejectTarget || !rejectReason.trim()) return;
 
     const code = rejectTarget.refCode;
+    const targetId = rejectTarget.id;
+    const reason = rejectReason.trim();
+    const previousClaims = [...claims];
+
     setClaims((prev) =>
-      prev.map((c) => (c.id === rejectTarget.id ? { ...c, status: "rejected" as const } : c))
+      prev.map((c) => (c.id === targetId ? { ...c, status: "rejected" as const } : c))
     );
 
+    api.rejectClaim(targetId, reason).catch((err) => {
+      console.error("Failed to reject claim:", err);
+      setClaims(previousClaims);
+      showToast({
+        title: "Rejection failed",
+        description: `Could not reject claim ${code}. Changes reverted.`,
+      });
+    });
+
     setTimeout(() => {
-      setClaims((prev) => prev.filter((c) => c.id !== rejectTarget.id));
+      setClaims((prev) => prev.filter((c) => c.id !== targetId));
     }, 250);
 
     showToast({
@@ -354,7 +400,12 @@ export const Admin: React.FC = () => {
     setSelectedIds(new Set());
 
     // Call API with rollback on failure
-    Promise.all(approvedTargetIds.map((id) => api.approveClaim(id))).catch((err) => {
+    Promise.all(
+      approvedTargetIds.map((id) => {
+        const match = previousClaims.find((c) => c.id === id);
+        return api.approveClaim(id, match?.itemId);
+      })
+    ).catch((err) => {
       console.error("Bulk approval error:", err);
       setClaims(previousClaims);
       showToast({
@@ -392,26 +443,35 @@ export const Admin: React.FC = () => {
   const handleConfirmHandoverReturn = () => {
     if (!handoverItem) return;
     setIsHandoverReturning(true);
+    const currentItem = handoverItem;
 
-    setTimeout(() => {
-      // Morph status to returned
-      setClaims((prev) =>
-        prev.map((c) => (c.id === handoverItem.id ? { ...c, status: "returned" as const } : c))
-      );
-      setReturnedMonthCount((prev) => prev + 1);
+    api
+      .markItemReturned(currentItem.id, currentItem.itemId)
+      .then(() => {
+        setClaims((prev) =>
+          prev.map((c) => (c.id === currentItem.id ? { ...c, status: "returned" as const } : c))
+        );
+        setReturnedMonthCount((prev) => prev + 1);
 
-      showToast({
-        title: "Custody transfer complete",
-        description: `${handoverItem.refCode} marked as returned to claimant.`,
-      });
+        showToast({
+          title: "Custody transfer complete",
+          description: `${currentItem.refCode} marked as returned to claimant.`,
+        });
 
-      // Collapse preview
-      setTimeout(() => {
+        setTimeout(() => {
+          setIsHandoverReturning(false);
+          setHandoverItem(null);
+          setHandoverCode("");
+        }, 400);
+      })
+      .catch((err) => {
+        console.error("Failed to mark item returned:", err);
         setIsHandoverReturning(false);
-        setHandoverItem(null);
-        setHandoverCode("");
-      }, 400);
-    }, 300);
+        showToast({
+          title: "Handover failed",
+          description: `Could not mark ${currentItem.refCode} as returned.`,
+        });
+      });
   };
 
   return (
@@ -541,7 +601,7 @@ export const Admin: React.FC = () => {
                 <span>All items</span>
               </div>
               <span className="text-[11px] font-medium text-ink-muted">
-                {placeholderItems.length}
+                {inventoryItems.length}
               </span>
             </button>
 
@@ -1044,12 +1104,12 @@ export const Admin: React.FC = () => {
                   <p className="text-[12px] text-ink-muted">Full catalog inventory across university facilities.</p>
                 </div>
                 <span className="text-[12px] text-ink-muted">
-                  {placeholderItems.length} active articles
+                  {inventoryItems.length} active articles
                 </span>
               </div>
 
               <div className="divide-y divide-line max-h-[600px] overflow-y-auto">
-                {placeholderItems.map((item) => (
+                {inventoryItems.map((item) => (
                   <div key={item.id} className="p-3.5 px-4 flex items-center justify-between gap-3 hover:bg-paper/30">
                     <div className="flex items-center gap-3">
                       <div className="w-8 h-8 rounded-[4px] bg-paper border border-line flex items-center justify-center text-campus-green shrink-0">

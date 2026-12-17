@@ -174,6 +174,39 @@ export const api = {
     return mockApi.approveClaim(claimId, itemId);
   },
 
+  async rejectClaim(claimId: string, reason: string): Promise<{ success: boolean }> {
+    if (!isMockMode && supabase) {
+      try {
+        return await supabaseApi.rejectClaim(claimId, reason);
+      } catch (err) {
+        return handleSupabaseError(err, () => mockApi.rejectClaim(claimId, reason));
+      }
+    }
+    return mockApi.rejectClaim(claimId, reason);
+  },
+
+  async markItemReturned(claimId?: string, itemId?: string): Promise<{ success: boolean }> {
+    if (!isMockMode && supabase) {
+      try {
+        return await supabaseApi.markItemReturned(claimId, itemId);
+      } catch (err) {
+        return handleSupabaseError(err, () => mockApi.markItemReturned(claimId, itemId));
+      }
+    }
+    return mockApi.markItemReturned(claimId, itemId);
+  },
+
+  async getAdminClaims() {
+    if (!isMockMode && supabase) {
+      try {
+        return await supabaseApi.getAdminClaims();
+      } catch (err) {
+        return handleSupabaseError(err, () => mockApi.getAdminClaims());
+      }
+    }
+    return mockApi.getAdminClaims();
+  },
+
   /**
    * Fetches reports and claims belonging to the signed-in user.
    */

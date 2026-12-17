@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { collegeConfig } from "@/config/college";
 import type { Item } from "./items";
 import type { GetItemsFilter, ClaimSubmission, ReportSubmission } from "./api";
 import { compressImage } from "@/lib/compression";
@@ -365,28 +366,189 @@ export const supabaseApi = {
   async approveClaim(claimId: string, itemId?: string): Promise<{ success: boolean }> {
     if (!supabase) throw new Error("Supabase client not initialized.");
 
-    const { error: claimErr } = await supabase
+    const { data: updatedClaim, error: claimErr } = await supabase
       .from("claims")
       .update({ status: "ready_to_collect" })
-      .eq("id", claimId);
+      .eq("id", claimId)
+      .select("id, item_id, claimant_id")
+      .maybeSingle();
 
     if (claimErr) {
       console.error("Supabase approveClaim error:", claimErr);
       throw claimErr;
     }
 
-    if (itemId) {
-      const { error: itemErr } = await supabase
+    const resolvedItemId = itemId || updatedClaim?.item_id;
+    let itemRef = "your claimed item";
+    if (resolvedItemId) {
+      const { data: updatedItem, error: itemErr } = await supabase
         .from("items")
         .update({ status: "verified" })
-        .eq("id", itemId);
+        .eq("id", resolvedItemId)
+        .select("ref_code, title")
+        .maybeSingle();
 
       if (itemErr) {
         console.warn("Item status update warning on claim approve:", itemErr);
+      } else if (updatedItem) {
+        itemRef = `${updatedItem.ref_code} (${updatedItem.title})`;
       }
     }
 
+    if (updatedClaim?.claimant_id) {
+      await supabase.from("notifications").insert({
+        user_id: updatedClaim.claimant_id,
+        text: `Claim approved for ${itemRef}. Ready to collect at ${collegeConfig.contact.deskLocation}.`,
+        read: false,
+      });
+    }
+
     return { success: true };
+  },
+
+  async rejectClaim(claimId: string, reason: string): Promise<{ success: boolean }> {
+    if (!supabase) throw new Error("Supabase client not initialized.");
+
+    const { data: updatedClaim, error } = await supabase
+      .from("claims")
+      .update({ status: "rejected", reject_reason: reason })
+      .eq("id", claimId)
+      .select("id, item_id, claimant_id")
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (updatedClaim?.claimant_id) {
+      await supabase.from("notifications").insert({
+        user_id: updatedClaim.claimant_id,
+        text: `Claim update: Your claim could not be verified. Reason: ${reason}`,
+        read: false,
+      });
+    }
+
+    return { success: true };
+  },
+
+  async markItemReturned(claimId?: string, itemId?: string): Promise<{ success: boolean }> {
+    if (!supabase) throw new Error("Supabase client not initialized.");
+
+    if (claimId) {
+      const { error: claimErr } = await supabase
+        .from("claims")
+        .update({ status: "returned" })
+        .eq("id", claimId);
+      if (claimErr) throw claimErr;
+    }
+
+    if (itemId) {
+      const { error: itemErr } = await supabase
+        .from("items")
+        .update({ status: "returned" })
+        .eq("id", itemId);
+      if (itemErr) throw itemErr;
+    }
+
+    return { success: true };
+  },
+
+  async getAdminClaims(): Promise<
+    Array<{
+      id: string;
+      itemId: string;
+      refCode: string;
+      itemTitle: string;
+      category: string;
+      building: string;
+      claimantName: string;
+      claimantEmail: string;
+      claimantId: string;
+      submittedAt: string;
+      status: "awaiting_review" | "ready_to_collect" | "needs_info" | "rejected" | "returned";
+      finderRecorded: {
+        privateDetails: string;
+        surrenderedBy: string;
+        surrenderedAt: string;
+        deskStorage: string;
+      };
+      claimantSaid: {
+        description: string;
+        privateDetails: string;
+        lossCircumstances: string;
+      };
+      claimantProof: {
+        type: string;
+        title: string;
+        serialMatch: string;
+      };
+    }>
+  > {
+    if (!supabase) throw new Error("Supabase client not initialized.");
+
+    const { data: claimRows, error: claimsErr } = await supabase
+      .from("claims")
+      .select("id, item_id, claimant_id, description, identifying_detail, proof_path, status, created_at")
+      .order("created_at", { ascending: false });
+
+    if (claimsErr) throw claimsErr;
+    if (!claimRows || claimRows.length === 0) return [];
+
+    const itemIds = Array.from(new Set(claimRows.map((c) => c.item_id)));
+    const claimantIds = Array.from(new Set(claimRows.map((c) => c.claimant_id)));
+
+    const [{ data: itemRows }, { data: profileRows }] = await Promise.all([
+      supabase
+        .from("items")
+        .select("id, ref_code, title, category, location, status, held_at, private_detail, created_at")
+        .in("id", itemIds),
+      supabase.from("profiles").select("id, name, email").in("id", claimantIds),
+    ]);
+
+    const itemMap = new Map((itemRows || []).map((i) => [i.id, i]));
+    const profileMap = new Map((profileRows || []).map((p) => [p.id, p]));
+
+    return claimRows.map((c) => {
+      const item = itemMap.get(c.item_id);
+      const claimant = profileMap.get(c.claimant_id);
+      const statusVal =
+        c.status === "ready_to_collect" ||
+        c.status === "needs_info" ||
+        c.status === "rejected" ||
+        c.status === "returned"
+          ? c.status
+          : "awaiting_review";
+
+      return {
+        id: c.id,
+        itemId: c.item_id,
+        refCode: item?.ref_code || "LF-0000",
+        itemTitle: item?.title || "Reported item",
+        category: item?.category || "other",
+        building: item?.location || collegeConfig.contact.deskLocation,
+        claimantName: claimant?.name || "Campus student",
+        claimantEmail: claimant?.email || "",
+        claimantId: c.claimant_id,
+        submittedAt: mapDbItemToClient({ occurred_at: c.created_at }).timeAgo,
+        status: statusVal,
+        finderRecorded: {
+          privateDetails: item?.private_detail || "No private detail recorded.",
+          surrenderedBy: "Logged via campus portal",
+          surrenderedAt: item?.created_at
+            ? mapDbItemToClient({ occurred_at: item.created_at }).timeAgo
+            : "Recently",
+          deskStorage: item?.held_at || collegeConfig.contact.deskLocation,
+        },
+        claimantSaid: {
+          description: c.description,
+          privateDetails: c.identifying_detail,
+          lossCircumstances: "Submitted via portal claim sheet",
+        },
+        claimantProof: {
+          type: c.proof_path ? "Uploaded attachment" : "No file attached",
+          title: c.proof_path || "Ownership verified via written details",
+          serialMatch: "Pending staff review",
+        },
+      };
+    });
   },
 
   /**

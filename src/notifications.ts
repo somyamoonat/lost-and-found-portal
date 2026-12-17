@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { isMockMode } from "@/lib/supabase";
+import { isMockMode, supabase } from "@/lib/supabase";
+import { useAuth } from "@/auth";
 
 export interface NotificationItem {
   id: string;
@@ -82,12 +83,28 @@ export const notificationsStore = {
     const current = getStoredNotifications();
     const updated = current.map((item) => (item.id === id ? { ...item, read: true } : item));
     saveNotifications(updated);
+
+    if (!isMockMode && supabase) {
+      void supabase.from("notifications").update({ read: true }).eq("id", id);
+    }
   },
 
   markAllAsRead(): void {
     const current = getStoredNotifications();
     const updated = current.map((item) => ({ ...item, read: true }));
     saveNotifications(updated);
+
+    if (!isMockMode && supabase) {
+      void supabase.auth.getUser().then(({ data }) => {
+        if (data.user && supabase) {
+          void supabase
+            .from("notifications")
+            .update({ read: true })
+            .eq("user_id", data.user.id)
+            .eq("read", false);
+        }
+      });
+    }
   },
 
   addNotification(item: Omit<NotificationItem, "id" | "read" | "timestamp">): void {
@@ -109,7 +126,42 @@ export const notificationsStore = {
   },
 };
 
+function formatRelativeNotifTime(isoString: string): string {
+  const diffMs = Date.now() - new Date(isoString).getTime();
+  const mins = Math.max(0, Math.floor(diffMs / 60000));
+  if (mins < 1) return "Just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.floor(hrs / 24);
+  if (days === 1) return "Yesterday";
+  return `${days} days ago`;
+}
+
+function mapDbNotification(row: {
+  id: string;
+  text: string;
+  read: boolean;
+  created_at: string;
+}): NotificationItem {
+  const refMatch = row.text.match(/\bLF-\d{4}\b/i);
+  const firstSentenceEnd = row.text.indexOf(". ");
+  const title =
+    firstSentenceEnd > 0 ? row.text.slice(0, firstSentenceEnd) : row.text;
+  const description =
+    firstSentenceEnd > 0 ? row.text.slice(firstSentenceEnd + 2) : "Portal notification";
+  return {
+    id: row.id,
+    title,
+    description,
+    timestamp: formatRelativeNotifTime(row.created_at),
+    read: row.read,
+    refCode: refMatch ? refMatch[0].toUpperCase() : undefined,
+  };
+}
+
 export function useNotifications() {
+  const { user } = useAuth();
   const [items, setItems] = useState<NotificationItem[]>(() => notificationsStore.getNotifications());
 
   useEffect(() => {
@@ -117,6 +169,53 @@ export function useNotifications() {
       setItems(updated);
     });
   }, []);
+
+  useEffect(() => {
+    if (isMockMode || !supabase) return;
+    if (!user?.id) {
+      saveNotifications([]);
+      return;
+    }
+
+    let cancelled = false;
+
+    const loadNotifications = async () => {
+      if (!supabase) return;
+      const { data, error } = await supabase
+        .from("notifications")
+        .select("id, text, read, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(25);
+
+      if (!cancelled && !error && data) {
+        saveNotifications(data.map(mapDbNotification));
+      }
+    };
+
+    void loadNotifications();
+
+    const channel = supabase
+      .channel(`notifications:${user.id}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "notifications",
+          filter: `user_id=eq.${user.id}`,
+        },
+        () => {
+          void loadNotifications();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      cancelled = true;
+      void supabase?.removeChannel(channel);
+    };
+  }, [user?.id]);
 
   const unreadCount = items.filter((n) => !n.read).length;
 

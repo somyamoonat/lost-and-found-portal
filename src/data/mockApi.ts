@@ -262,6 +262,25 @@ export const mockApi = {
     return { success: true };
   },
 
+  async rejectClaim(_claimId: string, _reason: string): Promise<{ success: boolean }> {
+    await simulateLatency();
+    return { success: true };
+  },
+
+  async markItemReturned(_claimId?: string, itemId?: string): Promise<{ success: boolean }> {
+    await simulateLatency();
+    if (itemId) {
+      const target = placeholderItems.find((i) => i.id === itemId);
+      if (target) target.status = "returned";
+    }
+    return { success: true };
+  },
+
+  async getAdminClaims(): Promise<any[]> {
+    await simulateLatency();
+    return [];
+  },
+
   /**
    * Fetches reports and claims belonging to the signed-in user (mock).
    */
