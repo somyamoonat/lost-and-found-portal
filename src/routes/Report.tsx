@@ -104,7 +104,11 @@ export const Report: React.FC = () => {
 
   const [building, setBuilding] = useState(collegeConfig.buildings[0]?.id || "bldg-tower-c");
   const [spot, setSpot] = useState("");
-  const [dateTime, setDateTime] = useState("2026-11-21T10:30");
+  const [dateTime, setDateTime] = useState(() => {
+    const now = new Date();
+    const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+    return local.toISOString().slice(0, 16);
+  });
 
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [photoName, setPhotoName] = useState<string | null>(null);

@@ -400,8 +400,10 @@ export const supabaseApi = {
     if (!supabase) throw new Error("Supabase client not initialized.");
 
     const { data: myItemRows, error: itemsErr } = await supabase
-      .from("public_items")
-      .select("*")
+      .from("items")
+      .select(
+        "id, ref_code, type, title, description, category, location, occurred_at, status, photo_path, reporter_id, held_at, created_at"
+      )
       .eq("reporter_id", userId)
       .order("created_at", { ascending: false });
 
