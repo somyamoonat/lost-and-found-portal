@@ -199,6 +199,23 @@ export const auth = {
     return { success: true, needsConfirmation: true };
   },
 
+  async resendConfirmation(email: string): Promise<{ success: boolean; error?: string }> {
+    if (!supabase || isMockMode) {
+      return { success: false, error: "Authentication is not configured." };
+    }
+
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email: email.trim().toLowerCase(),
+      options: {
+        emailRedirectTo: `${window.location.origin}/sign-in`,
+      },
+    });
+
+    if (error) return { success: false, error: error.message };
+    return { success: true };
+  },
+
   async signInWithGoogleIdToken(
     idToken: string,
     nonce: string

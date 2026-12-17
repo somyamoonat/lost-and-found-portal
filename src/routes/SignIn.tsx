@@ -11,10 +11,13 @@ import {
   User as UserIcon,
   CheckCircle2,
   MapPin,
+  ExternalLink,
+  RefreshCw,
 } from "lucide-react";
 import { collegeConfig } from "@/config/college";
 import { auth, useAuth, getCollegeDomain, getAcceptedCollegeDomains } from "@/auth";
 import { Button } from "@/components/ui/Button";
+import { Dialog } from "@/motion/Dialog";
 import { useToast } from "@/motion/Toast";
 import { InteractiveGridBg } from "@/motion/InteractiveGridBg";
 import { durations, easings } from "@/motion/tokens";
@@ -266,6 +269,9 @@ export const SignIn: React.FC = () => {
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
+  const [confirmEmailDialog, setConfirmEmailDialog] = useState<string | null>(null);
+  const [isResendingEmail, setIsResendingEmail] = useState(false);
+  const [resendStatus, setResendStatus] = useState<string | null>(null);
 
   // Surface OAuth redirect errors (for example, non-campus Google accounts rejected by DB trigger)
   useEffect(() => {
@@ -394,6 +400,11 @@ export const SignIn: React.FC = () => {
       if (mode === "login") {
         const res = await auth.signIn(email, password);
         if (!res.success) {
+          if (res.error?.toLowerCase().includes("email not confirmed")) {
+            setResendStatus(null);
+            setConfirmEmailDialog(email.trim().toLowerCase());
+            return;
+          }
           setErrors((prev) => ({ ...prev, email: res.error || "Authentication failed." }));
           return;
         }
@@ -409,9 +420,8 @@ export const SignIn: React.FC = () => {
           return;
         }
         if (res.needsConfirmation) {
-          setInfoMessage(
-            "Verification email sent. Check your Bosscoder inbox to activate your account, then sign in."
-          );
+          setResendStatus(null);
+          setConfirmEmailDialog(email.trim().toLowerCase());
           switchMode("login");
           return;
         }
@@ -848,6 +858,70 @@ export const SignIn: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* Confirm Email Pop-up Dialog */}
+      <Dialog
+        open={Boolean(confirmEmailDialog)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setConfirmEmailDialog(null);
+            setResendStatus(null);
+          }
+        }}
+        title="Confirm your campus email"
+        description="Your account is waiting for email verification before you can sign in."
+      >
+        <div className="space-y-4">
+          <div className="rounded-[8px] border border-line bg-paper p-3.5 text-[13px] text-ink space-y-1">
+            <div className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+              Verification sent to
+            </div>
+            <div className="font-medium break-all">{confirmEmailDialog}</div>
+            <p className="text-[12px] text-ink-muted pt-1 leading-relaxed">
+              Open your inbox, click the confirmation link (check Spam/Promotions if you don&apos;t see it), then come back and click Login.
+            </p>
+          </div>
+
+          {resendStatus && (
+            <div className="text-[12px] text-campus-green bg-green-tint/50 border border-campus-green/25 rounded-[6px] px-3 py-2">
+              {resendStatus}
+            </div>
+          )}
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-1">
+            <a
+              href="https://mail.google.com/mail/u/0/#search/Confirm"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 h-10 px-4 rounded-full bg-[#141413] text-white text-[13px] font-semibold hover:bg-[#1371FF] transition-colors inline-flex items-center justify-center gap-2"
+            >
+              <span>Open Gmail inbox</span>
+              <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} />
+            </a>
+            <Button
+              type="button"
+              variant="secondary"
+              size="md"
+              disabled={isResendingEmail}
+              onClick={async () => {
+                if (!confirmEmailDialog) return;
+                setIsResendingEmail(true);
+                setResendStatus(null);
+                const res = await auth.resendConfirmation(confirmEmailDialog);
+                setIsResendingEmail(false);
+                setResendStatus(
+                  res.success
+                    ? "Confirmation email sent again. Check your inbox."
+                    : res.error || "Could not resend confirmation email."
+                );
+              }}
+              leftIcon={<RefreshCw className="w-3.5 h-3.5" strokeWidth={1.5} />}
+            >
+              {isResendingEmail ? "Sending..." : "Resend email"}
+            </Button>
+          </div>
+        </div>
+      </Dialog>
     </div>
   );
 };
