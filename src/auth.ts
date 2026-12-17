@@ -210,13 +210,38 @@ export const auth = {
       };
     }
 
+    // Check institutional domain client-side first so users see a clear message instead of
+    // Supabase's generic "Database error saving new user" when a personal Gmail is selected.
+    try {
+      const payloadPart = idToken.split(".")[1];
+      if (payloadPart) {
+        const base64 = payloadPart.replace(/-/g, "+").replace(/_/g, "/");
+        const parsed = JSON.parse(atob(base64)) as { email?: string };
+        const googleEmail = parsed.email?.trim().toLowerCase();
+        const acceptedDomains = getAcceptedCollegeDomains();
+        if (googleEmail && !acceptedDomains.some((d) => googleEmail.endsWith(`@${d}`))) {
+          return {
+            success: false,
+            error: `Please select your campus Google account (@${acceptedDomains.join(" or @")}). Personal accounts like ${googleEmail} are not permitted.`,
+          };
+        }
+      }
+    } catch {
+      // Ignore JWT decode issues and let Supabase validate the token directly.
+    }
+
     const { data, error } = await supabase.auth.signInWithIdToken({
       provider: "google",
       token: idToken,
       nonce,
     });
 
-    if (error) return { success: false, error: error.message };
+    if (error) {
+      const msg = error.message.includes("Database error saving new user")
+        ? `Only official @${getAcceptedCollegeDomains().join(", @")} accounts can register.`
+        : error.message;
+      return { success: false, error: msg };
+    }
     if (!data.user) return { success: false, error: "Supabase did not return an authenticated user." };
 
     applySessionUser(data.user);
